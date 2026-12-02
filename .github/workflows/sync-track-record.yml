@@ -1,0 +1,35 @@
+name: 同步原站 track-record 数据
+
+on:
+  schedule:
+    # 每天北京时间早上 8:30 左右执行（UTC 00:30）
+    - cron: '30 0 * * *'
+  workflow_dispatch:  # 允许手动点击运行
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout 自己的仓库
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: 同步原仓库 track-record 分支
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # 添加原仓库作为远程源
+          git remote add upstream https://github.com/ZhuLinsen/alphasift.git || true
+          git fetch upstream track-record
+          
+          # 切换到自己的 track-record 分支（没有就创建）
+          git checkout track-record || git checkout -b track-record
+          
+          # 强制用原仓库最新内容覆盖
+          git reset --hard upstream/track-record
+          
+          # 推送回自己的仓库
+          git push origin track-record --force
