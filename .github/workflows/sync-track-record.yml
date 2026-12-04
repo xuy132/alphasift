@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main (for snippet)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           path: main-repo
@@ -30,18 +30,24 @@ jobs:
           git fetch upstream track-record
 
           # 保存弹窗代码
-          cp quote-modal-snippet.html /tmp/quote-modal-snippet.html
+          if [ -f quote-modal-snippet.html ]; then
+            cp quote-modal-snippet.html /tmp/quote-modal-snippet.html
+          else
+            echo "警告：找不到 quote-modal-snippet.html，将不注入弹窗"
+          fi
 
           # 切换到 track-record 并覆盖
           git checkout -B track-record
           git reset --hard upstream/track-record
 
           # 注入弹窗
-          if ! grep -q "stock-modal-overlay" index.html; then
-            echo "注入行情弹窗..."
-            cat /tmp/quote-modal-snippet.html >> index.html
-          else
-            echo "弹窗已存在，跳过"
+          if [ -f /tmp/quote-modal-snippet.html ]; then
+            if ! grep -q "stock-modal-overlay" index.html; then
+              echo "注入行情弹窗..."
+              cat /tmp/quote-modal-snippet.html >> index.html
+            else
+              echo "弹窗已存在，跳过"
+            fi
           fi
 
           git add index.html
