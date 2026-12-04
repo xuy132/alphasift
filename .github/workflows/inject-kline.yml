@@ -1,0 +1,24 @@
+name: Auto Inject Kline
+on:
+  schedule:
+    - cron: '0 23 * * *' # 每天北京时间 07:00 自动运行（在原站 06:37 更新后）
+  workflow_dispatch:      # 支持手动点击立即运行
+
+jobs:
+  inject:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: track-record
+
+      - name: Inject Kline Script
+        run: |
+          if ! grep -q "lightweight-charts" index.html; then
+            sed -i 's|</body>|<script src="https://cdn.staticfile.net/lightweight-charts/4.1.3/lightweight-charts.standalone.production.js"></script><script src="./kline-addon.js"></script></body>|' index.html
+            git config user.name "github-actions"
+            git config user.email "github-actions@github.com"
+            git add index.html
+            git commit -m "chore: inject kline addon"
+            git push
+          fi
