@@ -2,7 +2,7 @@ name: Sync track-record
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 23 * * *' # 北京时间每天早上 07:00 自动运行（UTC 23:00）
   workflow_dispatch:
 
 permissions:
@@ -46,15 +46,15 @@ jobs:
             fi
           fi
 
-          # 注入零依赖原生 SVG 交互式 K 线插件
+          # 注入零依赖原生 SVG 分时 + K 线插件
           if ! grep -q "alphasift-kline-box" index.html; then
-            echo "注入原生 K 线组件..."
+            echo "注入原生分时与 K 线组件..."
             cat << 'EOF' >> index.html
 
           <script>
           (function () {
             let currentCode = '';
-            let currentPeriod = 'day';
+            let currentPeriod = 'min';
 
             const observer = new MutationObserver(() => {
               const allDivs = document.querySelectorAll('div');
@@ -89,11 +89,12 @@ jobs:
               wrapper.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                   <div style="display:flex; gap:6px;" id="as-kline-tabs">
-                    <button data-p="day" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:#2563eb; color:#fff; cursor:pointer; font-size:12px;">日K</button>
+                    <button data-p="min" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:#2563eb; color:#fff; cursor:pointer; font-size:12px;">分时</button>
+                    <button data-p="day" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">日K</button>
                     <button data-p="week" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">周K</button>
                     <button data-p="month" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">月K</button>
                   </div>
-                  <span id="as-kline-info" style="font-size:11px; opacity:0.75;">前复权 · 腾讯财经</span>
+                  <span id="as-kline-info" style="font-size:11px; opacity:0.75;">腾讯财经</span>
                 </div>
                 <div id="as-kline-canvas" style="width:100%; height:220px; position:relative; user-select:none;"></div>
               `;
@@ -101,8 +102,8 @@ jobs:
               footerEl.parentNode.insertBefore(wrapper, footerEl);
 
               currentCode = code;
-              currentPeriod = 'day';
-              renderChart(code, 'day');
+              currentPeriod = 'min';
+              renderChart(code, 'min');
 
               wrapper.querySelectorAll('#as-kline-tabs button').forEach((btn) => {
                 btn.addEventListener('click', (e) => {
@@ -133,10 +134,149 @@ jobs:
               const canvas = document.getElementById('as-kline-canvas');
               const infoEl = document.getElementById('as-kline-info');
               if (!canvas) return;
-              canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;opacity:0.6;">K线加载中...</div>';
-              if (infoEl) infoEl.textContent = '前复权 · 腾讯财经';
+              canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;opacity:0.6;">图表加载中...</div>';
 
               const symbol = formatSymbol(code);
+              const isDark = !document.documentElement.classList.contains('light') && !window.location.search.includes('theme=light');
+              const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+              const textColor = isDark ? '#9ca3af' : '#4b5563';
+
+              // 分时图逻辑
+              if (period === 'min') {
+                if (infoEl) infoEl.textContent = '当日分时 · 腾讯财经';
+                try {
+                  const res = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${symbol}`);
+                  const json = await res.json();
+                  const stockObj = json?.data?.[symbol];
+                  const minList = stockObj?.data?.data || [];
+                  const qt = stockObj?.qt?.[symbol] || [];
+                  const prevClose = parseFloat(qt[4]) || (minList.length ? parseFloat(minList[0].split(' ')[1]) : 0);
+
+                  if (!minList.length) {
+                    canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;opacity:0.6;">暂无分时数据</div>';
+                    return;
+                  }
+
+                  const points = minList.map((row) => {
+                    const parts = row.split(' ');
+                    const rawT = parts[0];
+                    const timeStr = rawT.length === 4 ? `${rawT.slice(0, 2)}:${rawT.slice(2)}` : rawT;
+                    const price = parseFloat(parts[1]);
+                    const cumVol = parseFloat(parts[2]) || 0;
+                    const cumAmt = parseFloat(parts[3]) || 0;
+                    const avg = cumVol > 0 ? cumAmt / (cumVol * 100) : price;
+                    return { time: timeStr, price, avg: (avg > price * 0.5 && avg < price * 1.5) ? avg : price };
+                  });
+
+                  const W = canvas.clientWidth || 360;
+                  const H = 220;
+                  const padL = 6, padR = 46, padT = 12, padB = 22;
+                  const chartW = W - padL - padR;
+                  const chartH = H - padT - padB;
+
+                  // 以昨收为中轴对称计算上下限
+                  let maxDiff = 0;
+                  points.forEach((p) => {
+                    const diff = Math.abs(p.price - prevClose);
+                    if (diff > maxDiff) maxDiff = diff;
+                  });
+                  if (maxDiff === 0) maxDiff = prevClose * 0.01 || 0.1;
+                  maxDiff *= 1.08;
+                  const minP = prevClose - maxDiff;
+                  const maxP = prevClose + maxDiff;
+                  const totalRange = maxP - minP;
+
+                  const totalSlots = symbol.startsWith('hk') ? 330 : (symbol.startsWith('us') ? 390 : 242);
+                  const denom = Math.max(points.length - 1, totalSlots - 1);
+                  const getX = (idx) => padL + (idx / denom) * chartW;
+                  const getY = (p) => padT + chartH - ((p - minP) / totalRange) * chartH;
+
+                  let pricePath = '';
+                  let avgPath = '';
+                  points.forEach((p, i) => {
+                    const x = getX(i).toFixed(1);
+                    const y = getY(p.price).toFixed(1);
+                    const ay = getY(p.avg).toFixed(1);
+                    pricePath += (i === 0 ? `M${x},${y}` : ` L${x},${y}`);
+                    avgPath += (i === 0 ? `M${x},${ay}` : ` L${x},${ay}`);
+                  });
+
+                  const lastX = getX(points.length - 1).toFixed(1);
+                  const baseY = (padT + chartH).toFixed(1);
+                  const areaPath = `${pricePath} L${lastX},${baseY} L${padL},${baseY} Z`;
+                  const prevY = getY(prevClose).toFixed(1);
+
+                  let svg = `<svg width="${W}" height="${H}" style="display:block;overflow:visible;">
+                    <defs>
+                      <linearGradient id="as-min-grad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+                        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.01"/>
+                      </linearGradient>
+                    </defs>`;
+
+                  // 上中下三条参考线
+                  [maxP, prevClose, minP].forEach((val, idx) => {
+                    const y = getY(val).toFixed(1);
+                    const stroke = idx === 1 ? 'rgba(156,163,175,0.45)' : gridColor;
+                    const color = idx === 0 ? '#ef5350' : (idx === 2 ? '#26a69a' : textColor);
+                    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${stroke}" stroke-dasharray="${idx === 1 ? '3,3' : '2,2'}" />`;
+                    svg += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="${color}" font-size="10">${val.toFixed(2)}</text>`;
+                  });
+
+                  svg += `<path d="${areaPath}" fill="url(#as-min-grad)" />`;
+                  svg += `<path d="${avgPath}" fill="none" stroke="#eab308" stroke-width="1.1" />`;
+                  svg += `<path d="${pricePath}" fill="none" stroke="#3b82f6" stroke-width="1.5" />`;
+
+                  // 底部时间标签
+                  const midIdx = Math.floor(points.length / 2);
+                  svg += `<text x="${padL}" y="${H - 4}" fill="${textColor}" font-size="10">${points[0].time}</text>`;
+                  if (points[midIdx]) {
+                    svg += `<text x="${getX(midIdx).toFixed(1)}" y="${H - 4}" fill="${textColor}" font-size="10" text-anchor="middle">${points[midIdx].time}</text>`;
+                  }
+                  svg += `<text x="${W - padR}" y="${H - 4}" fill="${textColor}" font-size="10" text-anchor="end">${points[points.length - 1].time}</text>`;
+
+                  // 十字准星与透明悬停区
+                  svg += `<line id="as-min-cx" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="${textColor}" stroke-width="1" stroke-dasharray="3,3" style="display:none;pointer-events:none;" />`;
+                  svg += `<circle id="as-min-dot" cx="0" cy="0" r="3" fill="#3b82f6" style="display:none;pointer-events:none;" />`;
+                  svg += `<rect id="as-min-hover" x="${padL}" y="${padT}" width="${chartW}" height="${chartH}" fill="transparent" style="cursor:crosshair;" />`;
+                  svg += `</svg>`;
+
+                  canvas.innerHTML = svg;
+
+                  const hoverRect = canvas.querySelector('#as-min-hover');
+                  const cxLine = canvas.querySelector('#as-min-cx');
+                  const dot = canvas.querySelector('#as-min-dot');
+                  if (hoverRect) {
+                    hoverRect.addEventListener('mousemove', (e) => {
+                      const rect = hoverRect.getBoundingClientRect();
+                      const relX = Math.max(0, Math.min(chartW, e.clientX - rect.left));
+                      const idx = Math.min(points.length - 1, Math.max(0, Math.round((relX / chartW) * denom)));
+                      const p = points[idx];
+                      if (!p) return;
+                      const px = getX(idx);
+                      const py = getY(p.price);
+                      if (cxLine) { cxLine.setAttribute('x1', px); cxLine.setAttribute('x2', px); cxLine.style.display = 'block'; }
+                      if (dot) { dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.style.display = 'block'; }
+                      const pct = prevClose ? (((p.price - prevClose) / prevClose) * 100).toFixed(2) : '0.00';
+                      const c = p.price >= prevClose ? '#ef5350' : '#26a69a';
+                      if (infoEl) {
+                        infoEl.innerHTML = `${p.time} 价:<b style="color:${c}">${p.price.toFixed(2)}</b> (${pct >= 0 ? '+' : ''}${pct}%)`;
+                      }
+                    });
+                    hoverRect.addEventListener('mouseleave', () => {
+                      if (cxLine) cxLine.style.display = 'none';
+                      if (dot) dot.style.display = 'none';
+                      if (infoEl) infoEl.textContent = '当日分时 · 腾讯财经';
+                    });
+                  }
+                } catch (err) {
+                  canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;color:#ef5350;">分时数据请求失败</div>';
+                }
+                return;
+              }
+
+              // 日K / 周K / 月K 逻辑
+              if (infoEl) infoEl.textContent = '前复权 · 腾讯财经';
               try {
                 const url = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${symbol},${period},,,65,qfq`;
                 const res = await fetch(url);
@@ -177,13 +317,8 @@ jobs:
                 const step = chartW / data.length;
                 const candleW = Math.max(2, step * 0.65);
 
-                const isDark = !document.documentElement.classList.contains('light') && !window.location.search.includes('theme=light');
-                const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
-                const textColor = isDark ? '#9ca3af' : '#4b5563';
-
                 let svg = `<svg width="${W}" height="${H}" style="display:block;overflow:visible;">`;
 
-                // 横向价格网格与右侧刻度
                 for (let i = 0; i <= 4; i++) {
                   const val = minP + (totalRange * i) / 4;
                   const y = getY(val).toFixed(1);
@@ -191,7 +326,6 @@ jobs:
                   svg += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="${textColor}" font-size="10">${val.toFixed(2)}</text>`;
                 }
 
-                // 蜡烛图 + 透明悬停感应区
                 data.forEach((d, idx) => {
                   const cx = padL + idx * step + step / 2;
                   const isUp = d.close >= d.open;
@@ -209,7 +343,6 @@ jobs:
                   svg += `<rect class="as-k-hover" data-idx="${idx}" x="${(padL + idx * step).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${chartH}" fill="transparent" style="cursor:crosshair;" />`;
                 });
 
-                // 底部起止日期
                 svg += `<text x="${padL}" y="${H - 4}" fill="${textColor}" font-size="10">${data[0].time}</text>`;
                 svg += `<text x="${W - padR}" y="${H - 4}" fill="${textColor}" font-size="10" text-anchor="end">${data[data.length - 1].time}</text>`;
                 svg += `<line id="as-crosshair" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="${textColor}" stroke-width="1" stroke-dasharray="3,3" style="display:none;pointer-events:none;" />`;
@@ -217,7 +350,6 @@ jobs:
 
                 canvas.innerHTML = svg;
 
-                // 鼠标悬停显示当日明细与十字准星
                 const crosshair = canvas.querySelector('#as-crosshair');
                 canvas.querySelectorAll('.as-k-hover').forEach((el) => {
                   el.addEventListener('mouseenter', () => {
