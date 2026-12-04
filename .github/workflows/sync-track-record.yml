@@ -2,7 +2,7 @@ name: Sync track-record
 
 on:
   schedule:
-    - cron: '0 1 * * *'
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,18 +18,17 @@ jobs:
           fetch-depth: 0
           path: main-repo
 
-      - name: Sync track-record and inject modal
+      - name: Sync track-record and inject modal + kline
         run: |
           set -e
           cd main-repo
-
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           git remote add upstream https://github.com/ZhuLinsen/alphasift.git || true
           git fetch upstream track-record
 
-          # 保存弹窗代码
+          # 保存原有弹窗代码
           if [ -f quote-modal-snippet.html ]; then
             cp quote-modal-snippet.html /tmp/quote-modal-snippet.html
           else
@@ -40,7 +39,7 @@ jobs:
           git checkout -B track-record
           git reset --hard upstream/track-record
 
-          # 注入弹窗
+          # 注入原有行情弹窗
           if [ -f /tmp/quote-modal-snippet.html ]; then
             if ! grep -q "stock-modal-overlay" index.html; then
               echo "注入行情弹窗..."
@@ -50,7 +49,165 @@ jobs:
             fi
           fi
 
+          # 注入交互式 K 线插件（自动挂载到行情弹窗内）
+          if ! grep -q "alphasift-kline-box" index.html; then
+            echo "注入 K 线组件..."
+            cat << 'EOF' >> index.html
+
+          <script src="https://cdn.staticfile.net/lightweight-charts/4.1.3/lightweight-charts.standalone.production.js"></script>
+          <script>
+          (function () {
+            let currentCode = '';
+            let currentPeriod = 'day';
+
+            const observer = new MutationObserver(() => {
+              const allDivs = document.querySelectorAll('div');
+              for (const div of allDivs) {
+                if (
+                  div.innerText &&
+                  div.innerText.includes('数据来源：腾讯财经') &&
+                  div.innerText.includes('今开') &&
+                  !div.querySelector('#alphasift-kline-box')
+                ) {
+                  const match = div.innerText.match(/\(([A-Za-z0-9.]+)\)/);
+                  if (match && match[1]) {
+                    injectKlineUI(div, match[1]);
+                    break;
+                  }
+                }
+              }
+            });
+
+            observer.observe(document.body, { childList: true, subtree: true });
+
+            function injectKlineUI(modalContainer, code) {
+              const footerEl = Array.from(modalContainer.querySelectorAll('*')).find(
+                (el) => el.children.length === 0 && el.textContent.includes('数据来源：腾讯财经')
+              );
+              if (!footerEl) return;
+
+              const wrapper = document.createElement('div');
+              wrapper.id = 'alphasift-kline-box';
+              wrapper.style.cssText = 'margin-top: 14px; border-top: 1px solid rgba(128,128,128,0.2); padding-top: 12px;';
+
+              wrapper.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <div style="display:flex; gap:6px;" id="as-kline-tabs">
+                    <button data-p="day" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:#2563eb; color:#fff; cursor:pointer; font-size:12px;">日K</button>
+                    <button data-p="week" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">周K</button>
+                    <button data-p="month" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">月K</button>
+                  </div>
+                  <span style="font-size:11px; opacity:0.6;">前复权 · 腾讯财经</span>
+                </div>
+                <div id="as-kline-canvas" style="width:100%; height:230px; position:relative;"></div>
+              `;
+
+              footerEl.parentNode.insertBefore(wrapper, footerEl);
+
+              currentCode = code;
+              currentPeriod = 'day';
+              renderChart(code, 'day');
+
+              wrapper.querySelectorAll('#as-kline-tabs button').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  wrapper.querySelectorAll('#as-kline-tabs button').forEach((b) => {
+                    b.style.background = 'transparent';
+                    b.style.color = 'inherit';
+                  });
+                  btn.style.background = '#2563eb';
+                  btn.style.color = '#fff';
+                  currentPeriod = btn.getAttribute('data-p');
+                  renderChart(currentCode, currentPeriod);
+                });
+              });
+            }
+
+            function formatSymbol(code) {
+              if (/^\d{6}$/.test(code)) {
+                if (code.startsWith('6')) return 'sh' + code;
+                if (code.startsWith('8') || code.startsWith('4') || code.startsWith('9')) return 'bj' + code;
+                return 'sz' + code;
+              }
+              if (/^\d{5}$/.test(code)) return 'hk' + code;
+              return 'us' + code.toUpperCase();
+            }
+
+            async function renderChart(code, period) {
+              const canvas = document.getElementById('as-kline-canvas');
+              if (!canvas) return;
+              canvas.innerHTML = '<div style="text-align:center;padding-top:95px;font-size:12px;opacity:0.6;">K线加载中...</div>';
+
+              let retries = 0;
+              while (!window.LightweightCharts && retries < 20) {
+                await new Promise((r) => setTimeout(r, 150));
+                retries++;
+              }
+              if (!window.LightweightCharts) {
+                canvas.innerHTML = '<div style="text-align:center;padding-top:95px;font-size:12px;color:#ef5350;">图表组件加载失败</div>';
+                return;
+              }
+
+              const symbol = formatSymbol(code);
+              try {
+                const url = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${symbol},${period},,,90,qfq`;
+                const res = await fetch(url);
+                const json = await res.json();
+                const stockObj = json?.data?.[symbol];
+                const raw = stockObj?.[`qfq${period}`] || stockObj?.[period] || [];
+
+                if (!raw.length) {
+                  canvas.innerHTML = '<div style="text-align:center;padding-top:95px;font-size:12px;opacity:0.6;">暂不支持该市场 K 线数据</div>';
+                  return;
+                }
+
+                canvas.innerHTML = '';
+                const isDark = !document.documentElement.classList.contains('light') && !window.location.search.includes('theme=light');
+
+                const chart = window.LightweightCharts.createChart(canvas, {
+                  width: canvas.clientWidth || 360,
+                  height: 230,
+                  layout: {
+                    background: { color: 'transparent' },
+                    textColor: isDark ? '#9ca3af' : '#4b5563',
+                    fontSize: 11,
+                  },
+                  grid: {
+                    vertLines: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' },
+                    horzLines: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' },
+                  },
+                  rightPriceScale: { borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                  timeScale: { borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' },
+                });
+
+                const candleSeries = chart.addCandlestickSeries({
+                  upColor: '#ef5350',
+                  downColor: '#26a69a',
+                  borderVisible: false,
+                  wickUpColor: '#ef5350',
+                  wickDownColor: '#26a69a',
+                });
+
+                const data = raw.map((d) => ({
+                  time: d[0],
+                  open: parseFloat(d[1]),
+                  close: parseFloat(d[2]),
+                  high: parseFloat(d[3]),
+                  low: parseFloat(d[4]),
+                }));
+
+                candleSeries.setData(data);
+                chart.timeScale().fitContent();
+              } catch (err) {
+                canvas.innerHTML = '<div style="text-align:center;padding-top:95px;font-size:12px;color:#ef5350;">K线获取失败</div>';
+              }
+            }
+          })();
+          </script>
+          EOF
+          fi
+
           git add index.html
-          git commit -m "sync upstream + keep stock quote modal" || echo "No changes"
+          git commit -m "sync upstream + keep stock quote modal & kline" || echo "No changes"
           git push origin track-record --force
           echo "完成"
