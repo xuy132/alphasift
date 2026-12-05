@@ -4692,3 +4692,449 @@ init();
 </script>
 </body>
 </html>
+<!-- ===== 股票点击弹出实时行情 ===== -->
+<style>
+#stock-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;align-items:center;justify-content:center}
+#stock-modal{background:#1c1c22;border:1px solid #333;border-radius:14px;width:92%;max-width:460px;padding:22px 24px 18px;color:#eee;box-shadow:0 12px 40px rgba(0,0,0,.55);position:relative}
+#stock-modal .close-btn{position:absolute;top:8px;right:12px;background:none;border:none;color:#aaa;font-size:26px;cursor:pointer;line-height:1;padding:4px 8px;z-index:10}
+#stock-modal .close-btn:hover{color:#fff}
+#stock-modal h3{margin:0 0 12px;font-size:17px;font-weight:600;padding-right:30px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:14px;margin-bottom:6px}
+.info-item{display:flex;justify-content:space-between}
+.price-big{font-size:28px;font-weight:700;margin:4px 0 14px}
+.up{color:#f87171}.down{color:#34d399}.flat{color:#d1d5db}.loading{color:#9ca3af;font-size:15px}
+.stock-clickable{cursor:pointer!important;color:#60a5fa!important;text-decoration:underline!important}
+</style>
+<div id="stock-modal-overlay">
+  <div id="stock-modal">
+    <button class="close-btn" id="modal-close-btn" type="button">×</button>
+    <h3 id="modal-title">加载中...</h3>
+    <div id="modal-price" class="price-big loading">--</div>
+    <div class="info-grid">
+      <div class="info-item"><span>涨跌额</span><span id="modal-change">--</span></div>
+      <div class="info-item"><span>涨跌幅</span><span id="modal-percent">--</span></div>
+      <div class="info-item"><span>今开</span><span id="modal-open">--</span></div>
+      <div class="info-item"><span>最高</span><span id="modal-high">--</span></div>
+      <div class="info-item"><span>最低</span><span id="modal-low">--</span></div>
+      <div class="info-item"><span>昨收</span><span id="modal-preclose">--</span></div>
+    </div>
+    <div style="margin-top:14px;font-size:12px;color:#6b7280;text-align:center">数据来源：腾讯财经 · 点击空白处或右上角 × 关闭</div>
+  </div>
+</div>
+<script>
+(function(){
+  let isModalOpen = false;
+  function closeStockModal(){
+    const o = document.getElementById('stock-modal-overlay');
+    if(o){ o.style.display = 'none'; isModalOpen = false; }
+  }
+  document.getElementById('modal-close-btn').onclick = function(e){ e.preventDefault(); e.stopPropagation(); closeStockModal(); };
+  document.getElementById('stock-modal-overlay').onclick = function(e){ if(e.target === this) closeStockModal(); };
+  document.getElementById('stock-modal').onclick = function(e){ e.stopPropagation(); };
+
+  function fetchWithTimeout(url, t=6000){
+    return Promise.race([fetch(url), new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')), t))]);
+  }
+
+  async function showStockModal(code, nameHint){
+    if(isModalOpen) return;
+    isModalOpen = true;
+    const overlay = document.getElementById('stock-modal-overlay');
+    const titleEl = document.getElementById('modal-title');
+    const priceEl = document.getElementById('modal-price');
+    const displayName = (nameHint && nameHint.length >= 2) ? nameHint : code;
+    titleEl.textContent = displayName + ' (' + code + ')';
+    priceEl.textContent = '加载中...';
+    priceEl.className = 'price-big loading';
+    ['modal-change','modal-percent','modal-open','modal-high','modal-low','modal-preclose'].forEach(id => document.getElementById(id).textContent = '--');
+    overlay.style.display = 'flex';
+
+    const market = code.startsWith('6') ? 'sh' : 'sz';
+    const url = 'https://qt.gtimg.cn/q=' + market + code;
+
+    try {
+      const res = await fetchWithTimeout(url);
+      const buf = await res.arrayBuffer();
+      const text = new TextDecoder('gbk').decode(buf);
+      const m = text.match(/="([^"]+)"/);
+      if(!m){ priceEl.textContent = '解析失败'; return; }
+      const a = m[1].split('~');
+      const name = a[1] || displayName;
+      const price = parseFloat(a[3]) || 0;
+      const preClose = parseFloat(a[4]) || 0;
+      const open = parseFloat(a[5]) || 0;
+      const high = parseFloat(a[33]) || 0;
+      const low = parseFloat(a[34]) || 0;
+      const change = parseFloat(a[31]) || (price - preClose);
+      const percent = parseFloat(a[32]) || (preClose ? (change / preClose * 100) : 0);
+
+      if(name && name.length > 1 && !/[\uFFFD\u0000-\u001F]/.test(name)){
+        titleEl.textContent = name + ' (' + code + ')';
+      }
+      priceEl.textContent = price.toFixed(2);
+      let cls = 'flat';
+      if(change > 0) cls = 'up';
+      else if(change < 0) cls = 'down';
+      priceEl.className = 'price-big ' + cls;
+      document.getElementById('modal-change').innerHTML = '<span class="'+cls+'">'+(change>0?'+':'')+change.toFixed(2)+'</span>';
+      document.getElementById('modal-percent').innerHTML = '<span class="'+cls+'">'+(percent>0?'+':'')+percent.toFixed(2)+'%</span>';
+      document.getElementById('modal-open').textContent = open.toFixed(2);
+      document.getElementById('modal-high').textContent = high.toFixed(2);
+      document.getElementById('modal-low').textContent = low.toFixed(2);
+      document.getElementById('modal-preclose').textContent = preClose.toFixed(2);
+    } catch(e) {
+      console.error(e);
+      priceEl.textContent = '网络错误';
+      priceEl.className = 'price-big loading';
+    }
+  }
+
+  function bindStockClicks(){
+    document.querySelectorAll('td, a, span, div, p').forEach(function(el){
+      if(el.dataset.stockBound === '1' || el.closest('#stock-modal-overlay')) return;
+      const text = (el.textContent || '').trim();
+      const match = text.match(/\b(\d{6})\b/);
+      if(!match || text.length > 40) return;
+      const code = match[1];
+      el.dataset.stockBound = '1';
+      el.classList.add('stock-clickable');
+      el.addEventListener('click', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        let nameHint = text.replace(code, '').replace(/[()（）\s\-]/g, '').trim();
+        if(nameHint.length < 2 || /^\d+$/.test(nameHint)) nameHint = '';
+        showStockModal(code, nameHint);
+      }, true);
+    });
+  }
+  setTimeout(bindStockClicks, 1000);
+  setTimeout(bindStockClicks, 3000);
+  setTimeout(bindStockClicks, 6000);
+  setTimeout(bindStockClicks, 10000);
+})();
+</script>
+
+<script>
+(function () {
+  let currentCode = '';
+  let currentPeriod = 'min';
+
+  const observer = new MutationObserver(() => {
+    const allDivs = document.querySelectorAll('div');
+    for (const div of allDivs) {
+      if (
+        div.innerText &&
+        div.innerText.includes('数据来源：腾讯财经') &&
+        div.innerText.includes('今开') &&
+        !div.querySelector('#alphasift-kline-box')
+      ) {
+        const match = div.innerText.match(/\(([A-Za-z0-9.]+)\)/);
+        if (match && match[1]) {
+          injectKlineUI(div, match[1]);
+          break;
+        }
+      }
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  function injectKlineUI(modalContainer, code) {
+    const footerEl = Array.from(modalContainer.querySelectorAll('*')).find(
+      (el) => el.children.length === 0 && el.textContent.includes('数据来源：腾讯财经')
+    );
+    if (!footerEl) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'alphasift-kline-box';
+    wrapper.style.cssText = 'margin-top: 14px; border-top: 1px solid rgba(128,128,128,0.2); padding-top: 12px;';
+
+    wrapper.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; gap:6px;" id="as-kline-tabs">
+          <button data-p="min" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:#2563eb; color:#fff; cursor:pointer; font-size:12px;">分时</button>
+          <button data-p="day" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">日K</button>
+          <button data-p="week" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">周K</button>
+          <button data-p="month" style="padding:2px 10px; border-radius:4px; border:1px solid #444; background:transparent; color:inherit; cursor:pointer; font-size:12px;">月K</button>
+        </div>
+        <span id="as-kline-info" style="font-size:11px; opacity:0.75;">腾讯财经</span>
+      </div>
+      <div id="as-kline-canvas" style="width:100%; height:220px; position:relative; user-select:none;"></div>
+    `;
+
+    footerEl.parentNode.insertBefore(wrapper, footerEl);
+
+    currentCode = code;
+    currentPeriod = 'min';
+    renderChart(code, 'min');
+
+    wrapper.querySelectorAll('#as-kline-tabs button').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wrapper.querySelectorAll('#as-kline-tabs button').forEach((b) => {
+          b.style.background = 'transparent';
+          b.style.color = 'inherit';
+        });
+        btn.style.background = '#2563eb';
+        btn.style.color = '#fff';
+        currentPeriod = btn.getAttribute('data-p');
+        renderChart(currentCode, currentPeriod);
+      });
+    });
+  }
+
+  function formatSymbol(code) {
+    if (/^\d{6}$/.test(code)) {
+      if (code.startsWith('6')) return 'sh' + code;
+      if (code.startsWith('8') || code.startsWith('4') || code.startsWith('9')) return 'bj' + code;
+      return 'sz' + code;
+    }
+    if (/^\d{5}$/.test(code)) return 'hk' + code;
+    return 'us' + code.toUpperCase();
+  }
+
+  async function renderChart(code, period) {
+    const canvas = document.getElementById('as-kline-canvas');
+    const infoEl = document.getElementById('as-kline-info');
+    if (!canvas) return;
+    canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;opacity:0.6;">图表加载中...</div>';
+
+    const symbol = formatSymbol(code);
+    const isDark = !document.documentElement.classList.contains('light') && !window.location.search.includes('theme=light');
+    const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+    const textColor = isDark ? '#9ca3af' : '#4b5563';
+
+    // 分时图逻辑
+    if (period === 'min') {
+      if (infoEl) infoEl.textContent = '当日分时 · 腾讯财经';
+      try {
+        const res = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=${symbol}`);
+        const json = await res.json();
+        const stockObj = json?.data?.[symbol];
+        const minList = stockObj?.data?.data || [];
+        const qt = stockObj?.qt?.[symbol] || [];
+        const prevClose = parseFloat(qt[4]) || (minList.length ? parseFloat(minList[0].split(' ')[1]) : 0);
+
+        if (!minList.length) {
+          canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;opacity:0.6;">暂无分时数据</div>';
+          return;
+        }
+
+        const points = minList.map((row) => {
+          const parts = row.split(' ');
+          const rawT = parts[0];
+          const timeStr = rawT.length === 4 ? `${rawT.slice(0, 2)}:${rawT.slice(2)}` : rawT;
+          const price = parseFloat(parts[1]);
+          const cumVol = parseFloat(parts[2]) || 0;
+          const cumAmt = parseFloat(parts[3]) || 0;
+          const avg = cumVol > 0 ? cumAmt / (cumVol * 100) : price;
+          return { time: timeStr, price, avg: (avg > price * 0.5 && avg < price * 1.5) ? avg : price };
+        });
+
+        const W = canvas.clientWidth || 360;
+        const H = 220;
+        const padL = 6, padR = 46, padT = 12, padB = 22;
+        const chartW = W - padL - padR;
+        const chartH = H - padT - padB;
+
+        // 以昨收为中轴对称计算上下限
+        let maxDiff = 0;
+        points.forEach((p) => {
+          const diff = Math.abs(p.price - prevClose);
+          if (diff > maxDiff) maxDiff = diff;
+        });
+        if (maxDiff === 0) maxDiff = prevClose * 0.01 || 0.1;
+        maxDiff *= 1.08;
+        const minP = prevClose - maxDiff;
+        const maxP = prevClose + maxDiff;
+        const totalRange = maxP - minP;
+
+        const totalSlots = symbol.startsWith('hk') ? 330 : (symbol.startsWith('us') ? 390 : 242);
+        const denom = Math.max(points.length - 1, totalSlots - 1);
+        const getX = (idx) => padL + (idx / denom) * chartW;
+        const getY = (p) => padT + chartH - ((p - minP) / totalRange) * chartH;
+
+        let pricePath = '';
+        let avgPath = '';
+        points.forEach((p, i) => {
+          const x = getX(i).toFixed(1);
+          const y = getY(p.price).toFixed(1);
+          const ay = getY(p.avg).toFixed(1);
+          pricePath += (i === 0 ? `M${x},${y}` : ` L${x},${y}`);
+          avgPath += (i === 0 ? `M${x},${ay}` : ` L${x},${ay}`);
+        });
+
+        const lastX = getX(points.length - 1).toFixed(1);
+        const baseY = (padT + chartH).toFixed(1);
+        const areaPath = `${pricePath} L${lastX},${baseY} L${padL},${baseY} Z`;
+        const prevY = getY(prevClose).toFixed(1);
+
+        let svg = `<svg width="${W}" height="${H}" style="display:block;overflow:visible;">
+          <defs>
+            <linearGradient id="as-min-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>`;
+
+        // 上中下三条参考线
+        [maxP, prevClose, minP].forEach((val, idx) => {
+          const y = getY(val).toFixed(1);
+          const stroke = idx === 1 ? 'rgba(156,163,175,0.45)' : gridColor;
+          const color = idx === 0 ? '#ef5350' : (idx === 2 ? '#26a69a' : textColor);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${stroke}" stroke-dasharray="${idx === 1 ? '3,3' : '2,2'}" />`;
+          svg += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="${color}" font-size="10">${val.toFixed(2)}</text>`;
+        });
+
+        svg += `<path d="${areaPath}" fill="url(#as-min-grad)" />`;
+        svg += `<path d="${avgPath}" fill="none" stroke="#eab308" stroke-width="1.1" />`;
+        svg += `<path d="${pricePath}" fill="none" stroke="#3b82f6" stroke-width="1.5" />`;
+
+        // 底部时间标签
+        const midIdx = Math.floor(points.length / 2);
+        svg += `<text x="${padL}" y="${H - 4}" fill="${textColor}" font-size="10">${points[0].time}</text>`;
+        if (points[midIdx]) {
+          svg += `<text x="${getX(midIdx).toFixed(1)}" y="${H - 4}" fill="${textColor}" font-size="10" text-anchor="middle">${points[midIdx].time}</text>`;
+        }
+        svg += `<text x="${W - padR}" y="${H - 4}" fill="${textColor}" font-size="10" text-anchor="end">${points[points.length - 1].time}</text>`;
+
+        // 十字准星与透明悬停区
+        svg += `<line id="as-min-cx" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="${textColor}" stroke-width="1" stroke-dasharray="3,3" style="display:none;pointer-events:none;" />`;
+        svg += `<circle id="as-min-dot" cx="0" cy="0" r="3" fill="#3b82f6" style="display:none;pointer-events:none;" />`;
+        svg += `<rect id="as-min-hover" x="${padL}" y="${padT}" width="${chartW}" height="${chartH}" fill="transparent" style="cursor:crosshair;" />`;
+        svg += `</svg>`;
+
+        canvas.innerHTML = svg;
+
+        const hoverRect = canvas.querySelector('#as-min-hover');
+        const cxLine = canvas.querySelector('#as-min-cx');
+        const dot = canvas.querySelector('#as-min-dot');
+        if (hoverRect) {
+          hoverRect.addEventListener('mousemove', (e) => {
+            const rect = hoverRect.getBoundingClientRect();
+            const relX = Math.max(0, Math.min(chartW, e.clientX - rect.left));
+            const idx = Math.min(points.length - 1, Math.max(0, Math.round((relX / chartW) * denom)));
+            const p = points[idx];
+            if (!p) return;
+            const px = getX(idx);
+            const py = getY(p.price);
+            if (cxLine) { cxLine.setAttribute('x1', px); cxLine.setAttribute('x2', px); cxLine.style.display = 'block'; }
+            if (dot) { dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.style.display = 'block'; }
+            const pct = prevClose ? (((p.price - prevClose) / prevClose) * 100).toFixed(2) : '0.00';
+            const c = p.price >= prevClose ? '#ef5350' : '#26a69a';
+            if (infoEl) {
+              infoEl.innerHTML = `${p.time} 价:<b style="color:${c}">${p.price.toFixed(2)}</b> (${pct >= 0 ? '+' : ''}${pct}%)`;
+            }
+          });
+          hoverRect.addEventListener('mouseleave', () => {
+            if (cxLine) cxLine.style.display = 'none';
+            if (dot) dot.style.display = 'none';
+            if (infoEl) infoEl.textContent = '当日分时 · 腾讯财经';
+          });
+        }
+      } catch (err) {
+        canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;color:#ef5350;">分时数据请求失败</div>';
+      }
+      return;
+    }
+
+    // 日K / 周K / 月K 逻辑
+    if (infoEl) infoEl.textContent = '前复权 · 腾讯财经';
+    try {
+      const url = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${symbol},${period},,,65,qfq`;
+      const res = await fetch(url);
+      const json = await res.json();
+      const stockObj = json?.data?.[symbol];
+      const raw = stockObj?.[`qfq${period}`] || stockObj?.[period] || [];
+
+      if (!raw.length) {
+        canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;opacity:0.6;">暂不支持该市场 K 线数据</div>';
+        return;
+      }
+
+      const data = raw.map((d) => ({
+        time: d[0],
+        open: parseFloat(d[1]),
+        close: parseFloat(d[2]),
+        high: parseFloat(d[3]),
+        low: parseFloat(d[4]),
+      }));
+
+      const W = canvas.clientWidth || 360;
+      const H = 220;
+      const padL = 6, padR = 46, padT = 12, padB = 22;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+
+      let minP = Infinity, maxP = -Infinity;
+      data.forEach((d) => {
+        if (d.low < minP) minP = d.low;
+        if (d.high > maxP) maxP = d.high;
+      });
+      const range = (maxP - minP) || 1;
+      minP -= range * 0.05;
+      maxP += range * 0.05;
+      const totalRange = maxP - minP;
+
+      const getY = (p) => padT + chartH - ((p - minP) / totalRange) * chartH;
+      const step = chartW / data.length;
+      const candleW = Math.max(2, step * 0.65);
+
+      let svg = `<svg width="${W}" height="${H}" style="display:block;overflow:visible;">`;
+
+      for (let i = 0; i <= 4; i++) {
+        const val = minP + (totalRange * i) / 4;
+        const y = getY(val).toFixed(1);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gridColor}" stroke-dasharray="2,2" />`;
+        svg += `<text x="${W - padR + 5}" y="${Number(y) + 3}" fill="${textColor}" font-size="10">${val.toFixed(2)}</text>`;
+      }
+
+      data.forEach((d, idx) => {
+        const cx = padL + idx * step + step / 2;
+        const isUp = d.close >= d.open;
+        const color = isUp ? '#ef5350' : '#26a69a';
+        const yHigh = getY(d.high).toFixed(1);
+        const yLow = getY(d.low).toFixed(1);
+        const yOpen = getY(d.open);
+        const yClose = getY(d.close);
+        const rectY = Math.min(yOpen, yClose).toFixed(1);
+        const rectH = Math.max(1.5, Math.abs(yClose - yOpen)).toFixed(1);
+        const rectX = (cx - candleW / 2).toFixed(1);
+
+        svg += `<line x1="${cx.toFixed(1)}" y1="${yHigh}" x2="${cx.toFixed(1)}" y2="${yLow}" stroke="${color}" stroke-width="1" />`;
+        svg += `<rect x="${rectX}" y="${rectY}" width="${candleW.toFixed(1)}" height="${rectH}" fill="${color}" />`;
+        svg += `<rect class="as-k-hover" data-idx="${idx}" x="${(padL + idx * step).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${chartH}" fill="transparent" style="cursor:crosshair;" />`;
+      });
+
+      svg += `<text x="${padL}" y="${H - 4}" fill="${textColor}" font-size="10">${data[0].time}</text>`;
+      svg += `<text x="${W - padR}" y="${H - 4}" fill="${textColor}" font-size="10" text-anchor="end">${data[data.length - 1].time}</text>`;
+      svg += `<line id="as-crosshair" x1="0" y1="${padT}" x2="0" y2="${padT + chartH}" stroke="${textColor}" stroke-width="1" stroke-dasharray="3,3" style="display:none;pointer-events:none;" />`;
+      svg += `</svg>`;
+
+      canvas.innerHTML = svg;
+
+      const crosshair = canvas.querySelector('#as-crosshair');
+      canvas.querySelectorAll('.as-k-hover').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          const d = data[Number(el.getAttribute('data-idx'))];
+          const cx = padL + Number(el.getAttribute('data-idx')) * step + step / 2;
+          if (crosshair) {
+            crosshair.setAttribute('x1', cx);
+            crosshair.setAttribute('x2', cx);
+            crosshair.style.display = 'block';
+          }
+          if (infoEl && d) {
+            infoEl.innerHTML = `${d.time} 开:${d.open} 高:${d.high} 低:${d.low} 收:<b style="color:${d.close >= d.open ? '#ef5350' : '#26a69a'}">${d.close}</b>`;
+          }
+        });
+      });
+      canvas.addEventListener('mouseleave', () => {
+        if (crosshair) crosshair.style.display = 'none';
+        if (infoEl) infoEl.textContent = '前复权 · 腾讯财经';
+      });
+    } catch (err) {
+      canvas.innerHTML = '<div style="text-align:center;padding-top:90px;font-size:12px;color:#ef5350;">K线数据请求失败</div>';
+    }
+  }
+})();
+</script>
