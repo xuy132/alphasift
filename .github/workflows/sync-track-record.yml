@@ -1,30 +1,29 @@
-# 工作流显示名称：方便在 GitHub Actions 侧边栏和历史列表中快速找到
+# 合并后的单一工作流名称：同步账本、注入行情/K线弹窗，并清理 3 天前的旧运行记录
 name: 同步账本与行情弹窗 (Sync track-record)
 
-# 触发方式：
-# - schedule：UTC 06:45 / 10:45 / 13:45 / 16:45 自动运行（对应北京时间 14:45 / 18:45 / 21:45 / 次日 00:45）
+# 触发条件：
+# - schedule：UTC 06:45 / 10:45 / 13:45 / 16:45 自动运行（北京时间 14:45 / 18:45 / 21:45 / 次日 00:45）
 # - workflow_dispatch：支持在网页上手动点击 "Run workflow" 立即触发
 on:
   schedule:
     - cron: "45 6,10,13,16 * * *"
   workflow_dispatch:
 
-# 允许工作流向仓库分支推送更新
-permissions:
-  contents: write
+# 允许推送仓库分支，并赋予清理历史运行记录所需的权限
+permissions: write-all
 
 jobs:
   sync-and-inject:
     runs-on: ubuntu-latest
 
     steps:
-      # 第 1 步：拉取 main 分支到 main_src，读取前端弹窗与 K 线代码 quote-modal.html
+      # 第 1 步：拉取 main 分支到 main_src，读取最新 quote-modal.html
       - name: 拉取 main 分支（读取 quote-modal.html）
         uses: actions/checkout@v4
         with:
           path: main_src
 
-      # 第 2 步：拉取 track-record 分支到 track_src，准备更新注入后的 index.html
+      # 第 2 步：拉取 track-record 分支到 track_src，准备更新 index.html
       - name: 拉取 track-record 分支（准备更新 index.html）
         uses: actions/checkout@v4
         with:
@@ -32,7 +31,7 @@ jobs:
           fetch-depth: 0
           path: track_src
 
-      # 第 3 步：同步上游 track-record 分支并注入最新弹窗脚本
+      # 第 3 步：对齐上游 track-record 分支，注入分时/日/周/月 K 线与行情弹窗脚本
       - name: 同步上游数据并注入行情与 K 线脚本
         run: |
           cd track_src
@@ -63,7 +62,7 @@ jobs:
           end_tag = "<!-- AS_QUOTE_DWM_END -->"
           block = f"\n{start_tag}\n{snippet}\n{end_tag}\n"
 
-          # 先移除旧的注入区块，再重新插入到 </body> 前，避免重复叠加
+          # 先清理旧注入块再重新插入，避免重复堆叠
           html = re.sub(
               rf"\n?{re.escape(start_tag)}.*?{re.escape(end_tag)}\n?",
               "\n",
@@ -88,10 +87,12 @@ jobs:
             echo "没有检测到需要推送的变更"
           fi
 
-      # 第 4 步（已注释，待主流程稳定后再启用）：自动清理 3 天前的历史运行记录
-      # - name: 清理 3 天前的历史运行记录（仅保留 3 天内）
-      #   env:
-      #     GH_TOKEN: ${{ secrets.GH_PAT }}
-      #     REPO_FULL_NAME: ${{ github.repository }}
-      #   run: |
-      #     echo "暂跳过自动清理历史运行记录"
+      # 第 4 步：合并进来的清理步骤 —— 仅保留最近 3 天的运行记录，不删 Release 和 Tag
+      - name: 清理 3 天前的历史运行记录（保留 3 天内）
+        uses: ophub/delete-releases-workflows@main
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          delete_releases: false
+          delete_tags: false
+          delete_workflows: true
+          workflows_keep_day: 3
