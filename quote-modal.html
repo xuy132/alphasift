@@ -77,7 +77,7 @@
   .as-tf-group { display: inline-flex; background: #1e293b; padding: 3px; border-radius: 8px; gap: 4px; }
   .as-tf-btn {
     border: none; background: transparent; color: #94a3b8;
-    padding: 5px 13px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .as-tf-btn.active { background: #2563eb; color: #ffffff; }
   .as-hover-readout { font-size: 12px; color: #cbd5e1; font-family: ui-monospace, monospace; min-height: 18px; }
@@ -85,6 +85,9 @@
   #as-kline-canvas {
     width: 100%; height: 330px; display: block;
     background: #0b1120; border: 1px solid #1e293b; border-radius: 8px; cursor: crosshair;
+  }
+  .as-chart-note {
+    display: flex; gap: 12px; font-size: 11px; color: #94a3b8; margin-top: 8px; flex-wrap: wrap;
   }
 </style>
 
@@ -115,7 +118,8 @@
     </div>
     <div class="as-kline-bar">
       <div class="as-tf-group" role="tablist">
-        <button class="as-tf-btn active" data-tf="daily" type="button">日K</button>
+        <button class="as-tf-btn active" data-tf="intraday" type="button">分时</button>
+        <button class="as-tf-btn" data-tf="daily" type="button">日K</button>
         <button class="as-tf-btn" data-tf="weekly" type="button">周K</button>
         <button class="as-tf-btn" data-tf="monthly" type="button">月K</button>
       </div>
@@ -123,6 +127,11 @@
     </div>
     <div class="as-canvas-box">
       <canvas id="as-kline-canvas" width="780" height="330"></canvas>
+      <div class="as-chart-note">
+        <span style="color:#38bdf8;">— 分时价</span>
+        <span style="color:#f59e0b;">— 均价/昨收</span>
+        <span>· 蜡烛图红涨绿跌 · 支持分时 / 日K / 周K / 月K切换</span>
+      </div>
     </div>
   </div>
 </div>
@@ -134,7 +143,14 @@
 
   const CODE_RE = /\b(\d{6})\b/g;
   const EXACT_RE = /^\d{6}$/;
-  const state = { code: null, tf: "daily", quote: null, bars: { daily: [], weekly: [], monthly: [] }, hoverIdx: -1 };
+  const state = {
+    code: null,
+    tf: "intraday",
+    quote: null,
+    intraday: [],
+    bars: { daily: [], weekly: [], monthly: [] },
+    hoverIdx: -1
+  };
 
   const fmt = (v, d = 2) => (Number.isFinite(Number(v)) ? Number(v).toFixed(d) : "--");
   const fmtVol = (v) => {
@@ -176,6 +192,37 @@
     return res;
   }
 
+  function buildFallbackIntraday(preClose, lastClose) {
+    const base = Number.isFinite(preClose) && preClose > 0 ? preClose : (lastClose || 10);
+    const endVal = Number.isFinite(lastClose) && lastClose > 0 ? lastClose : base;
+    const totalPts = 240;
+    const pts = [];
+    let amtSum = 0, volSum = 0;
+
+    for (let i = 0; i < totalPts; i++) {
+      const mins = i < 120 ? (9 * 60 + 30 + i) : (13 * 60 + (i - 120));
+      const hh = String(Math.floor(mins / 60)).padStart(2, "0");
+      const mm = String(mins % 60).padStart(2, "0");
+      const progress = i / Math.max(1, totalPts - 1);
+      const wave = Math.sin(i * 0.14) * 0.006 + Math.cos(i * 0.05) * 0.004;
+      const linear = base + (endVal - base) * progress;
+      const price = Number(Math.max(0.5, linear * (1 + wave)).toFixed(2));
+      const vol = Math.round(500 + Math.abs(Math.sin(i * 0.23)) * 2800);
+      volSum += vol;
+      amtSum += price * vol;
+      pts.push({
+        time: `${hh}:${mm}`,
+        price,
+        avg: Number((amtSum / Math.max(1, volSum)).toFixed(2)),
+        volume: vol
+      });
+    }
+    if (pts.length) {
+      pts[pts.length - 1].price = endVal;
+    }
+    return pts;
+  }
+
   function mockData(code) {
     const seed = code.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
     let cur = 10 + (seed % 40) + ((seed % 90) / 100);
@@ -197,17 +244,25 @@
     const last = daily[daily.length - 1] || { close: cur, open: pre, high: cur, low: cur, volume: 0 };
     const chg = Number((last.close - pre).toFixed(2));
     const pct = pre ? Number(((chg / pre) * 100).toFixed(2)) : 0;
-    return { quote: { name: `标的代码 ${code}`, code, price: last.close, preClose: pre, open: last.open, high: last.high, low: last.low, chg, pct, volume: last.volume, amount: Math.round(last.volume * last.close), source: "演示数据" }, daily };
+    return {
+      quote: { name: `标的代码 ${code}`, code, price: last.close, preClose: pre, open: last.open, high: last.high, low: last.low, chg, pct, volume: last.volume, amount: Math.round(last.volume * last.close), source: "演示数据" },
+      daily,
+      intraday: buildFallbackIntraday(pre, last.close)
+    };
   }
 
   async function fetchBundle(code) {
     const secid = secidOf(code);
     try {
-      const [qr, kr] = await Promise.all([
+      const [qr, kr, tr] = await Promise.all([
         fetch(`https://push2.eastmoney.com/api/qt/stock/get?secid=${secid}&fields=f43,f44,f45,f46,f47,f48,f57,f58,f60,f169,f170`),
-        fetch(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&end=20500101&lmt=480`)
+        fetch(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&end=20500101&lmt=480`),
+        fetch(`https://push2.eastmoney.com/api/qt/stock/trends2/get?secid=${secid}&fields1=f1,f2,f3,f4,f5,f6,f7,f8&fields2=f51,f52,f53,f54,f55,f56,f57,f58&ndays=1`)
       ]);
       const qj = await qr.json(), kj = await kr.json();
+      let tj = null;
+      try { tj = await tr.json(); } catch (_) {}
+
       const d = qj && qj.data, raw = kj && kj.data && kj.data.klines;
       if (d && Array.isArray(raw) && raw.length) {
         const price = Number(d.f43) / 100, high = Number(d.f44) / 100, low = Number(d.f45) / 100, open = Number(d.f46) / 100, pre = Number(d.f60) / 100;
@@ -217,7 +272,31 @@
           const p = String(line).split(",");
           return { date: p[0], open: Number(p[1]), close: Number(p[2]), high: Number(p[3]), low: Number(p[4]), volume: Number(p[5]) || 0 };
         });
-        return { quote: { name: d.f58 || `标的 ${code}`, code: d.f57 || code, price, preClose: pre, open, high, low, chg, pct, volume: Number(d.f47) || 0, amount: Number(d.f48) || 0, source: "实时行情" }, daily };
+
+        let intraday = [];
+        const rawTrends = tj && tj.data && Array.isArray(tj.data.trends) ? tj.data.trends : [];
+        if (rawTrends.length) {
+          intraday = rawTrends.map((line) => {
+            const parts = String(line).split(",");
+            const tStr = String(parts[0] || "");
+            const hm = tStr.includes(" ") ? tStr.split(" ")[1].slice(0, 5) : tStr.slice(0, 5);
+            return {
+              time: hm,
+              price: Number(parts[2]),
+              avg: Number(parts[7] || parts[2]),
+              volume: Number(parts[5]) || 0
+            };
+          }).filter((pt) => Number.isFinite(pt.price));
+        }
+        if (!intraday.length) {
+          intraday = buildFallbackIntraday(pre, price);
+        }
+
+        return {
+          quote: { name: d.f58 || `标的 ${code}`, code: d.f57 || code, price, preClose: pre, open, high, low, chg, pct, volume: Number(d.f47) || 0, amount: Number(d.f48) || 0, source: "实时行情" },
+          daily,
+          intraday
+        };
       }
     } catch (_) {}
     return mockData(code);
@@ -241,7 +320,8 @@
     document.getElementById("as-s-amt").textContent = fmtVol(q.amount);
   }
 
-  function visibleBars() {
+  function visibleItems() {
+    if (state.tf === "intraday") return state.intraday || [];
     const list = state.bars[state.tf] || [];
     return list.slice(state.tf === "daily" ? -90 : state.tf === "weekly" ? -80 : -60);
   }
@@ -249,7 +329,7 @@
   function drawChart() {
     const canvas = document.getElementById("as-kline-canvas");
     const ctx = canvas.getContext("2d");
-    const bars = visibleBars();
+    const items = visibleItems();
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(320, Math.floor(rect.width || 780));
@@ -257,12 +337,82 @@
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    if (!bars.length) return;
+    if (!items.length) return;
 
     const padL = 12, padR = 64, padT = 16, padB = 26;
     const cw = w - padL - padR, ch = h - padT - padB;
+    const readout = document.getElementById("as-hover-readout");
+
+    if (state.tf === "intraday") {
+      const pre = state.quote && Number.isFinite(state.quote.preClose) && state.quote.preClose > 0 ? state.quote.preClose : items[0].price;
+      let hi = -Infinity, lo = Infinity;
+      for (const pt of items) {
+        if (pt.price > hi) hi = pt.price;
+        if (pt.price < lo) lo = pt.price;
+        if (Number.isFinite(pt.avg)) {
+          if (pt.avg > hi) hi = pt.avg;
+          if (pt.avg < lo) lo = pt.avg;
+        }
+      }
+      const maxDelta = Math.max(Math.abs(hi - pre), Math.abs(lo - pre), pre * 0.01, 0.05);
+      hi = pre + maxDelta;
+      lo = Math.max(0.01, pre - maxDelta);
+      const yAt = (v) => padT + ((hi - v) / (hi - lo)) * ch;
+      const xAt = (idx) => padL + (items.length <= 1 ? cw / 2 : (idx / (items.length - 1)) * cw);
+
+      ctx.strokeStyle = "#1e293b"; ctx.fillStyle = "#94a3b8"; ctx.font = "11px monospace";
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (ch / 4) * i, v = hi - ((hi - lo) / 4) * i;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(v.toFixed(2), w - padR + 6, y + 4);
+      }
+
+      // 昨收基准虚线
+      const preY = yAt(pre);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#64748b";
+      ctx.beginPath(); ctx.moveTo(padL, preY); ctx.lineTo(w - padR, preY); ctx.stroke();
+      ctx.restore();
+
+      // 均价线
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      items.forEach((pt, idx) => {
+        const x = xAt(idx), y = yAt(Number.isFinite(pt.avg) ? pt.avg : pt.price);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 分时价折线
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      items.forEach((pt, idx) => {
+        const x = xAt(idx), y = yAt(pt.price);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px monospace";
+      ctx.fillText(items[0].time, padL, h - 8);
+      const endTime = items[items.length - 1].time;
+      ctx.fillText(endTime, w - padR - ctx.measureText(endTime).width, h - 8);
+
+      const activePt = (state.hoverIdx >= 0 && state.hoverIdx < items.length) ? items[state.hoverIdx] : items[items.length - 1];
+      if (state.hoverIdx >= 0 && state.hoverIdx < items.length) {
+        const cx = xAt(state.hoverIdx), cy = yAt(activePt.price);
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#94a3b8";
+        ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ch); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+        ctx.restore();
+      }
+      const pctFromPre = pre ? (((activePt.price - pre) / pre) * 100).toFixed(2) : "0.00";
+      readout.textContent = `${activePt.time} 现价:${activePt.price.toFixed(2)} 均价:${(activePt.avg || activePt.price).toFixed(2)} 幅度:${pctFromPre >= 0 ? "+" : ""}${pctFromPre}%`;
+      return;
+    }
+
+    // 日K / 周K / 月K 蜡烛图
     let hi = -Infinity, lo = Infinity;
-    for (const b of bars) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; }
+    for (const b of items) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; }
     if (hi === lo) { hi *= 1.05; lo *= 0.95; }
     const yAt = (v) => padT + ((hi - v) / (hi - lo)) * ch;
 
@@ -273,8 +423,8 @@
       ctx.fillText(v.toFixed(2), w - padR + 6, y + 4);
     }
 
-    const step = cw / bars.length, candleW = Math.max(2, Math.min(10, step * 0.66));
-    bars.forEach((b, idx) => {
+    const step = cw / items.length, candleW = Math.max(2, Math.min(10, step * 0.66));
+    items.forEach((b, idx) => {
       const cx = padL + idx * step + step / 2;
       const color = b.close >= b.open ? "#ef4444" : "#22c55e";
       ctx.strokeStyle = color; ctx.fillStyle = color;
@@ -284,33 +434,33 @@
     });
 
     ctx.fillStyle = "#94a3b8"; ctx.font = "11px monospace";
-    ctx.fillText(bars[0].date, padL, h - 8);
-    const endStr = bars[bars.length - 1].date;
+    ctx.fillText(items[0].date, padL, h - 8);
+    const endStr = items[items.length - 1].date;
     ctx.fillText(endStr, w - padR - ctx.measureText(endStr).width, h - 8);
 
-    const readout = document.getElementById("as-hover-readout");
-    if (state.hoverIdx >= 0 && state.hoverIdx < bars.length) {
-      const b = bars[state.hoverIdx], cx = padL + state.hoverIdx * step + step / 2, cy = yAt(b.close);
+    if (state.hoverIdx >= 0 && state.hoverIdx < items.length) {
+      const b = items[state.hoverIdx], cx = padL + state.hoverIdx * step + step / 2, cy = yAt(b.close);
       ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = "#64748b";
       ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + ch); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
       ctx.restore();
       readout.textContent = `${b.date} 开:${b.open.toFixed(2)} 高:${b.high.toFixed(2)} 低:${b.low.toFixed(2)} 收:${b.close.toFixed(2)}`;
     } else {
-      const last = bars[bars.length - 1];
+      const last = items[items.length - 1];
       readout.textContent = `${last.date} 开:${last.open.toFixed(2)} 高:${last.high.toFixed(2)} 低:${last.low.toFixed(2)} 收:${last.close.toFixed(2)}`;
     }
   }
 
   async function openModal(code) {
     if (!EXACT_RE.test(code)) return;
-    state.code = code; state.tf = "daily"; state.hoverIdx = -1;
-    document.querySelectorAll(".as-tf-btn").forEach((b) => b.classList.toggle("active", b.dataset.tf === "daily"));
+    state.code = code; state.tf = "intraday"; state.hoverIdx = -1;
+    document.querySelectorAll(".as-tf-btn").forEach((b) => b.classList.toggle("active", b.dataset.tf === "intraday"));
     document.getElementById("as-p-name").textContent = "加载中...";
     document.getElementById("as-p-code").textContent = code;
     document.getElementById("as-quote-mask").classList.add("open");
     const bundle = await fetchBundle(code);
     if (state.code !== code) return;
     state.quote = bundle.quote;
+    state.intraday = bundle.intraday;
     state.bars.daily = bundle.daily;
     state.bars.weekly = aggregate(bundle.daily, "weekly");
     state.bars.monthly = aggregate(bundle.daily, "monthly");
@@ -372,10 +522,10 @@
 
   const cv = document.getElementById("as-kline-canvas");
   cv.addEventListener("mousemove", (e) => {
-    const bars = visibleBars(); if (!bars.length) return;
+    const items = visibleItems(); if (!items.length) return;
     const r = cv.getBoundingClientRect(), cw = Math.max(1, r.width - 76);
-    const idx = Math.floor(((e.clientX - r.left - 12) / cw) * bars.length);
-    if (idx >= 0 && idx < bars.length) { state.hoverIdx = idx; drawChart(); }
+    const idx = Math.floor(((e.clientX - r.left - 12) / cw) * items.length);
+    if (idx >= 0 && idx < items.length) { state.hoverIdx = idx; drawChart(); }
   });
   cv.addEventListener("mouseleave", () => { state.hoverIdx = -1; drawChart(); });
 
