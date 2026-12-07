@@ -1,40 +1,65 @@
-name: Sync track-record
+# 工作流名称：在 GitHub Actions 左侧列表和运行记录里显示的名字
+# 加上中文前缀后，比纯英文更容易在多个任务流中快速定位
+name: 同步账本与行情弹窗 (Sync track-record)
 
+# 触发条件：什么时候自动运行或允许手动运行
 on:
   schedule:
-    - cron: "45 10,13,16 * * *"
+    # 定时规则（5段式 cron：分 时 日 月 星期，这里使用 UTC 时间）
+    # UTC 06:45 / 10:45 / 13:45 / 16:45
+    # 对应北京时间（UTC+8）：14:45 / 18:45 / 21:45 / 次日 00:45
+    - cron: "45 6,10,13,16 * * *"
   workflow_dispatch:
+    # 允许在网页上手动点击 "Run workflow" 立即触发，不用等定时
 
+# 权限声明：工作流需要向仓库推送更新后的 track-record 分支，必须给 contents: write
 permissions:
   contents: write
 
 jobs:
-  sync:
-    runs-on: ubuntu-latest
+  # 任务标识：同步上游账本并注入前端行情/K线脚本
+  sync-and-inject:
+    runs-on: ubuntu-latest # 使用 GitHub 提供的最新 Ubuntu Linux 虚拟机运行
+
     steps:
-      - name: Checkout main branch
+      # 第 1 步：拉取当前仓库的 main 分支源码到 main_src 目录
+      # 目的：读取你在 main 分支维护的 quote-modal.html 前端弹窗脚本
+      - name: 拉取 main 分支（读取行情弹窗脚本 quote-modal.html）
         uses: actions/checkout@v4
         with:
           path: main_src
 
-      - name: Checkout track-record branch
+      # 第 2 步：拉取当前仓库的 track-record 分支到 track_src 目录
+      # fetch-depth: 0 表示拉取完整提交历史，避免后续强推或变基时历史不完整
+      - name: 拉取 track-record 分支（准备更新注入后的 index.html）
         uses: actions/checkout@v4
         with:
           ref: track-record
           fetch-depth: 0
           path: track_src
 
-      - name: Sync upstream track-record and inject quote modal
+      # 第 3 步：对齐上游仓库 track-record 分支，并将 quote-modal.html 注入 index.html
+      - name: 同步上游数据并注入 6 位代码行情与 K 线脚本
         run: |
+          # 切入 track-record 分支所在的工作目录
           cd track_src
+
+          # 配置 Git 提交者信息（GitHub Actions 机器人账号）
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          # 添加上游官方仓库为远程源 upstream（若已存在则 || true 忽略错误）
           git remote add upstream https://github.com/ZhuLinsen/alphasift.git || true
+
+          # 从上游拉取最新的 track-record 分支数据
           git fetch upstream track-record
+
+          # 切换到（或重建）本地 track-record 分支，并硬重置为上游最新提交
+          # 这样可以保证每天账本和页面底稿紧跟上游，不会因为本地旧修改产生合并冲突
           git checkout -B track-record
           git reset --hard upstream/track-record
 
+          # 调用内嵌 Python 脚本，把 main_src/quote-modal.html 插入 index.html 的 </body> 之前
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -42,33 +67,43 @@ jobs:
           index_file = Path("index.html")
           snippet_file = Path("../main_src/quote-modal.html")
 
+          # 安全检查：确保目标页面和弹窗脚本文件都存在
           if not index_file.exists():
-              raise SystemExit("index.html not found")
+              raise SystemExit("错误：未找到 track-record 分支下的 index.html")
           if not snippet_file.exists():
-              raise SystemExit("main_src/quote-modal.html not found")
+              raise SystemExit("错误：未找到 main 分支下的 quote-modal.html")
 
           html = index_file.read_text(encoding="utf-8")
           snippet = snippet_file.read_text(encoding="utf-8").strip()
 
+          # 使用起止注释标记包裹注入内容，方便下次同步时先清理旧注入再重新插入，避免重复堆叠
           start_tag = "<!-- AS_QUOTE_DWM_START -->"
           end_tag = "<!-- AS_QUOTE_DWM_END -->"
           block = f"\n{start_tag}\n{snippet}\n{end_tag}\n"
 
-          html = re.sub(rf"\n?{re.escape(start_tag)}.*?{re.escape(end_tag)}\n?", "\n", html, flags=re.DOTALL)
+          # 如果历史上已经注入过，先移除旧区块
+          html = re.sub(
+              rf"\n?{re.escape(start_tag)}.*?{re.escape(end_tag)}\n?",
+              "\n",
+              html,
+              flags=re.DOTALL,
+          )
 
+          # 优先插在 </body> 标签前；若页面没有 </body>，则追加到文件末尾
           if "</body>" in html:
               html = html.replace("</body>", f"{block}</body>", 1)
           else:
               html = html + block
 
           index_file.write_text(html, encoding="utf-8")
-          print("Injected quote modal successfully")
+          print("已完成 quote-modal.html 注入")
           PY
 
+          # 检查工作区是否有改动；如果有改动就提交并强推到远程 track-record 分支
           if [ -n "$(git status --porcelain)" ]; then
             git add index.html
-            git commit -m "chore: sync track-record and inject quote modal"
+            git commit -m "chore: 同步 track-record 并注入行情与K线弹窗"
             git push origin track-record --force
           else
-            echo "No changes to push"
+            echo "没有检测到需要推送的变更"
           fi
