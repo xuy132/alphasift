@@ -90,12 +90,11 @@ jobs:
 
       # 第 4 步：仅保留 3 天内的 Workflow runs，删除 3 天前的历史运行记录
       # 说明：需在仓库 Secrets 中配置 GH_PAT（具备 Actions 读写权限）；未配置时自动跳过
-      - name: 清理 3 天前的历史运行记录（仅保留 3 天内）
-        if: ${{ secrets.GH_PAT != '' }}
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-          REPO_FULL_NAME: ${{ github.repository }}
-        run: |
+     - name: 清理 3 天前的历史运行记录（仅保留 3 天内）
+     env:
+       GH_TOKEN: ${{ secrets.GH_PAT }}
+       REPO_FULL_NAME: ${{ github.repository }}
+     run: |
           python3 - <<'PY'
           import datetime
           import json
