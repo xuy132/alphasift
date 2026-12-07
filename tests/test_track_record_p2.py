@@ -594,3 +594,150 @@ assert.notStrictEqual(api.localTime("2026-11-30T15:00:00Z"), "–");
 """
     proc = subprocess.run([node, "-e", harness], input=js_src, capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr + proc.stdout
+
+
+def test_track_record_page_watchlist_ai_zones_and_share_card_helpers() -> None:
+    import re
+    import shutil
+    import subprocess
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+
+    html = (Path(__file__).resolve().parents[1] / "scripts" / "track_record_page.html").read_text(encoding="utf-8")
+    for marker in ('id="btn-export-card"', 'id="watchlist-only-btn"', 'id="ai-zone-strip"', 'id="share-modal"'):
+        assert marker in html
+
+    scripts = re.findall(r"<script(?![^>]*src=)[^>]*>(.*?)</script>", html, flags=re.DOTALL)
+    assert scripts
+    js_src = scripts[-1]
+
+    harness = """
+const fs = require("fs");
+const vm = require("vm");
+const assert = require("assert");
+const src = fs.readFileSync(0, "utf8");
+const start = src.indexOf("function finiteNum");
+const end = src.indexOf("function syncThemeBtn");
+assert(start !== -1 && end > start);
+new vm.Script(src);
+const ctx = {
+  state: { lang: "zh" },
+  DIST_BUCKETS: [],
+  t: (k) => k,
+  esc: (s) => String(s),
+  mname: (m) => m.toUpperCase(),
+  rawSname: (s) => s,
+  rname: (_st, fb) => fb || "–",
+};
+const api = vm.runInNewContext(
+  src.slice(start, end) +
+    "\\n;({ normalizeWatchCode, parseWatchlistStorage, toggleWatchlistCode, filterRunsByWatchlist, buildAiVsRulesZones, buildShareBriefData, buildShareMarkdown });",
+  ctx
+);
+
+assert.strictEqual(api.normalizeWatchCode(" 000001 "), "000001");
+assert.strictEqual(api.normalizeWatchCode("nvda"), "NVDA");
+assert.strictEqual(api.normalizeWatchCode(true), "");
+assert.strictEqual(api.normalizeWatchCode("<script>"), "");
+
+const parsed = Array.from(api.parseWatchlistStorage('["000001", "000001", true, "bad code", "nvda"]'));
+assert.deepStrictEqual(parsed, ["000001", "NVDA"]);
+assert.deepStrictEqual(Array.from(api.parseWatchlistStorage("{broken")), []);
+
+const toggled = Array.from(api.toggleWatchlistCode(["000001"], "nvda"));
+assert.deepStrictEqual(toggled, ["NVDA", "000001"]);
+assert.deepStrictEqual(Array.from(api.toggleWatchlistCode(toggled, "NVDA")), ["000001"]);
+
+const filtered = api.filterRunsByWatchlist(
+  [
+    { strategy: "s1", picks: [{ code: "000001" }, { code: "000002" }] },
+    { strategy: "s2", picks: [{ code: "600519" }] },
+  ],
+  ["000001"]
+);
+assert.strictEqual(filtered.length, 1);
+assert.strictEqual(filtered[0].picks.length, 1);
+assert.strictEqual(filtered[0].picks[0].code, "000001");
+
+const scorecard = [
+  // Unpaired scorecard intentionally disagrees in sign with same-day paired track_comparison:
+  // buildAiVsRulesZones MUST ignore unpaired scorecard averages and use strictly paired windows.
+  { market: "cn", strategy: "capital_heat", track: "ai", windows: { "5": { evaluated: 25, average_excess_return_pct: 4.14, beat_rate: 0.68 } } },
+  { market: "cn", strategy: "capital_heat", track: "rules", windows: { "5": { evaluated: 65, average_excess_return_pct: -0.23, beat_rate: 0.54 } } },
+  { market: "cn", strategy: "blue_chip", track: "ai", windows: { "5": { evaluated: 20, average_excess_return_pct: -4.11, beat_rate: 0.20 } } },
+  { market: "cn", strategy: "blue_chip", track: "rules", windows: { "5": { evaluated: 50, average_excess_return_pct: 0.30, beat_rate: 0.62 } } },
+  { market: "us", strategy: "us_mom", track: "rules", windows: { "5": { evaluated: 30, average_excess_return_pct: 1.20, beat_rate: 0.60 } } },
+];
+const trackComparison = [
+  {
+    market: "cn",
+    strategy: "capital_heat",
+    common_days: 10,
+    windows: {
+      "5": {
+        paired_days: 5,
+        min_paired_days: 10,
+        sample_sufficient: false,
+        rules_matched: 25,
+        ai_matched: 25,
+        rules_excess_pct: 8.582,
+        ai_excess_pct: 4.1427,
+        ai_minus_rules_pct: null,
+      },
+    },
+  },
+  {
+    market: "cn",
+    strategy: "oversold_reversal",
+    common_days: 12,
+    windows: {
+      "5": {
+        paired_days: 11,
+        min_paired_days: 10,
+        sample_sufficient: true,
+        rules_matched: 55,
+        ai_matched: 55,
+        rules_excess_pct: 1.25,
+        ai_excess_pct: 2.75,
+        ai_minus_rules_pct: 1.50,
+      },
+    },
+  },
+];
+const zones = api.buildAiVsRulesZones(scorecard, trackComparison, "5");
+assert.strictEqual(zones.length, 2);
+// Sufficient paired strategy sorts first with unlocked diffPct
+assert.strictEqual(zones[0].strategy, "oversold_reversal");
+assert.strictEqual(zones[0].sampleSufficient, true);
+assert.strictEqual(zones[0].diffPct, 1.5);
+assert.strictEqual(zones[0].pairedDiffPct, 1.5);
+// Insufficient paired strategy uses strict paired bars (AI 4.14 vs Rules 8.58 -> pairedDiffPct -4.44, NOT fake +4.37!)
+// and keeps diffPct null until >=10 paired days
+assert.strictEqual(zones[1].strategy, "capital_heat");
+assert.strictEqual(zones[1].sampleSufficient, false);
+assert.strictEqual(zones[1].rules.excessPct, 8.58);
+assert.strictEqual(zones[1].ai.excessPct, 4.14);
+assert.strictEqual(zones[1].pairedDiffPct, -4.44);
+assert.strictEqual(zones[1].diffPct, null);
+
+const brief = api.buildShareBriefData(
+  { run_count: 390, markets: [{ id: "cn" }, { id: "us" }], scorecard, days: [{ date: "2026-12-04" }] },
+  { trade_date: "2026-12-04", market_regime: { regime_stage: "freezing", regime_stage_label: "冰点", advance_ratio_pct: 18.5, non_st_limit_up_count: 28, non_st_limit_down_count: 35 } },
+  "5",
+  "zh"
+);
+assert.strictEqual(brief.tradeDate, "2026-12-04");
+assert.strictEqual(brief.topRows.length, 3);
+assert.strictEqual(brief.bottomRow.strategy, "blue_chip");
+
+const mdZh = api.buildShareMarkdown(brief, "zh");
+assert(mdZh.includes("2026-12-04") && mdZh.includes("+4.14%") && mdZh.includes("-4.11%") && mdZh.includes("alphasift.zhulinsen.tech"));
+const mdEn = api.buildShareMarkdown(brief, "en");
+assert(mdEn.includes("AlphaSift Live Track Record") && mdEn.includes("Honest Lagging Strategy"));
+"""
+    proc = subprocess.run([node, "-e", harness], input=js_src, capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+
