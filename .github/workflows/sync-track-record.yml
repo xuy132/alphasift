@@ -2,7 +2,7 @@ name: Sync track-record
 
 on:
   schedule:
-    - cron: '0 23 * * *' # 北京时间每天早上 07:00 自动运行（UTC 23:00）
+    - cron: '0 */8 * * *' # 每 8 小时自动运行一次（UTC 0/8/16 点，即北京时间 08:00 / 16:00 / 00:00）
   workflow_dispatch:
 
 permissions:
