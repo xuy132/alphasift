@@ -12,7 +12,6 @@ permissions: write-all
 jobs:
   sync-and-inject:
     runs-on: ubuntu-latest
-
     steps:
       # 第 1 步：拉取 main 分支到 main_src，读取最新 quote-modal.html
       - name: 拉取 main 分支（读取 quote-modal.html）
@@ -28,7 +27,7 @@ jobs:
           fetch-depth: 0
           path: track_src
 
-      # 第 3 步：对齐上游 track-record 分支，注入分时/日/周/月 K 线与行情弹窗脚本
+      # 第 3 步：对齐上游 track-record 分支，清理冗余链接并注入分时/日/周/月 K 线与行情弹窗脚本
       - name: 同步上游数据并注入行情与 K 线脚本
         run: |
           cd track_src
@@ -53,8 +52,28 @@ jobs:
               raise SystemExit("错误：未找到 main 分支下的 quote-modal.html")
 
           html = index_file.read_text(encoding="utf-8")
-          snippet = snippet_file.read_text(encoding="utf-8").strip()
 
+          # 1. 移除包含指定文案的 <a> 标签及其内部图标
+          unwanted_texts = [
+              "Star 开源项目",
+              "点亮 GitHub Star",
+              "策略建议 / Discussions",
+              "GitHub 源码仓库",
+              "track-record 原始账本",
+              "每日投研日报",
+              "Atom RSS 订阅",
+              r"SHA-256 账本校验\s*\([^)]+\)",
+              "README 文档",
+              "策略讨论与反馈",
+          ]
+          pattern_a = r"<a\b[^>]*>(?:(?!</a\s*>).)*?(?:" + "|".join(unwanted_texts) + r")(?:(?!</a\s*>).)*?</a\s*>"
+          html = re.sub(pattern_a, "", html, flags=re.DOTALL)
+
+          # 2. 移除页面底部声明与开源链接所在的整个 <footer> 模块
+          html = re.sub(r"<footer\b[^>]*>.*?</footer\s*>", "", html, flags=re.DOTALL)
+
+          # 3. 注入自定义行情与 K 线弹窗脚本
+          snippet = snippet_file.read_text(encoding="utf-8").strip()
           start_tag = "<!-- AS_QUOTE_DWM_START -->"
           end_tag = "<!-- AS_QUOTE_DWM_END -->"
           block = f"\n{start_tag}\n{snippet}\n{end_tag}\n"
@@ -73,12 +92,12 @@ jobs:
               html = html + block
 
           index_file.write_text(html, encoding="utf-8")
-          print("已完成 quote-modal.html 注入")
+          print("已完成冗余链接清理与 quote-modal.html 注入")
           PY
 
           if [ -n "$(git status --porcelain)" ]; then
             git add index.html
-            git commit -m "chore: 同步 track-record 并注入行情与K线弹窗"
+            git commit -m "chore: 同步 track-record、清理冗余链接并注入行情与K线弹窗"
             git push origin track-record --force
           else
             echo "没有检测到需要推送的变更"
