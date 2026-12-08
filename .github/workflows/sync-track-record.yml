@@ -53,7 +53,7 @@ jobs:
 
           html = index_file.read_text(encoding="utf-8")
 
-          # 1. 仅移除包含指定文案的 <a> 标签及其内部图标（保留页脚免责声明）
+          # 1. 移除包含指定文案的 <a> 或 <button> 标签（支持内部含 <span>、图标或换行）
           unwanted_texts = [
               "Star 开源项目",
               "点亮 GitHub Star",
@@ -62,12 +62,16 @@ jobs:
               "track-record 原始账本",
               "每日投研日报",
               "Atom RSS 订阅",
-              r"SHA-256 账本校验\s*\([^)]+\)",
+              "SHA-256 账本校验",
               "README 文档",
               "策略讨论与反馈",
           ]
-          pattern_a = r"<a\b[^>]*>(?:(?!</a\s*>).)*?(?:" + "|".join(unwanted_texts) + r")(?:(?!</a\s*>).)*?</a\s*>"
-          html = re.sub(pattern_a, "", html, flags=re.DOTALL)
+          pattern_tag = (
+              r"<(a|button)\b[^>]*>"
+              r"(?:(?!</\1\s*>).)*?(?:" + "|".join(unwanted_texts) + r")"
+              r"(?:(?!</\1\s*>).)*?</\1\s*>"
+          )
+          html = re.sub(pattern_tag, "", html, flags=re.DOTALL)
 
           # 2. 注入自定义行情与 K 线弹窗脚本
           snippet = snippet_file.read_text(encoding="utf-8").strip()
