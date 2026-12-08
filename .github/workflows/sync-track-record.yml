@@ -53,7 +53,7 @@ jobs:
 
           html = index_file.read_text(encoding="utf-8")
 
-          # 1. 移除包含指定文案的 <a> 标签及其内部图标
+          # 1. 仅移除包含指定文案的 <a> 标签及其内部图标（保留页脚免责声明）
           unwanted_texts = [
               "Star 开源项目",
               "点亮 GitHub Star",
@@ -69,10 +69,7 @@ jobs:
           pattern_a = r"<a\b[^>]*>(?:(?!</a\s*>).)*?(?:" + "|".join(unwanted_texts) + r")(?:(?!</a\s*>).)*?</a\s*>"
           html = re.sub(pattern_a, "", html, flags=re.DOTALL)
 
-          # 2. 移除页面底部声明与开源链接所在的整个 <footer> 模块
-          html = re.sub(r"<footer\b[^>]*>.*?</footer\s*>", "", html, flags=re.DOTALL)
-
-          # 3. 注入自定义行情与 K 线弹窗脚本
+          # 2. 注入自定义行情与 K 线弹窗脚本
           snippet = snippet_file.read_text(encoding="utf-8").strip()
           start_tag = "<!-- AS_QUOTE_DWM_START -->"
           end_tag = "<!-- AS_QUOTE_DWM_END -->"
