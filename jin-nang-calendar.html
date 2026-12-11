@@ -1,0 +1,382 @@
+<style>
+  #jnc-board {
+    max-width: 1280px;
+    margin: 18px auto;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(24, 28, 38, 0.92), rgba(16, 19, 27, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e5e7eb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+  .jnc-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .jnc-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .jnc-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #f9fafb;
+    margin: 0;
+  }
+  .jnc-mode-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+  }
+  .jnc-mode-badge.official {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+  .jnc-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .jnc-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .jnc-card-label {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 4px;
+  }
+  .jnc-card-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f3f4f6;
+  }
+  .jnc-up { color: #f87171 !important; }
+  .jnc-down { color: #4ade80 !important; }
+  .jnc-banner {
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid #60a5fa;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .jnc-cal-ctrl {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .jnc-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e5e7eb;
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .jnc-btn:hover { background: rgba(255, 255, 255, 0.16); }
+  .jnc-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .jnc-weekday {
+    text-align: center;
+    font-size: 12px;
+    color: #9ca3af;
+    padding: 4px 0;
+  }
+  .jnc-cell {
+    min-height: 68px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .jnc-cell:hover {
+    border-color: rgba(96, 165, 250, 0.6);
+    transform: translateY(-1px);
+  }
+  .jnc-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+  .jnc-cell.plan {
+    border: 1px dashed #60a5fa;
+    background: rgba(59, 130, 246, 0.08);
+  }
+  .jnc-cell.win {
+    background: rgba(239, 68, 68, 0.09);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+  .jnc-cell.loss {
+    background: rgba(34, 197, 94, 0.08);
+    border-color: rgba(34, 197, 94, 0.28);
+  }
+  .jnc-cell-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #d1d5db;
+  }
+  .jnc-cell-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .jnc-cell-pct {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  /* 日记/锦囊详情弹窗 */
+  #jnc-modal-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 9998;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #jnc-modal-box {
+    background: #161b26;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    padding: 20px;
+    color: #f3f4f6;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+  .jnc-log-item {
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+</style>
+
+<div id="jnc-board">
+  <div class="jnc-header">
+    <div class="jnc-title-group">
+      <h2 class="jnc-title">🧭 AlphaSift · 锦囊策 | 10万实盘作战日历</h2>
+      <span id="jnc-mode" class="jnc-mode-badge">加载中...</span>
+    </div>
+    <div style="font-size:12px;color:#9ca3af;">
+      费率：双边万五(最低5元) · 规则：次日开盘[-3%,+4%]买入 / +8%止盈 / -5%止损 / T+5平仓 · 更新：<span id="jnc-updated">--</span>
+    </div>
+  </div>
+
+  <div class="jnc-metrics">
+    <div class="jnc-card">
+      <div class="jnc-card-label">账户总资产 (初始10万)</div>
+      <div id="jnc-assets" class="jnc-card-val">¥100,000.00</div>
+    </div>
+    <div class="jnc-card">
+      <div class="jnc-card-label">累计净收益率</div>
+      <div id="jnc-ret" class="jnc-card-val">0.00%</div>
+    </div>
+    <div class="jnc-card">
+      <div class="jnc-card-label">可用现金余额</div>
+      <div id="jnc-cash" class="jnc-card-val">¥100,000.00</div>
+    </div>
+    <div class="jnc-card">
+      <div class="jnc-card-label">已平仓胜率 (胜/负)</div>
+      <div id="jnc-winrate" class="jnc-card-val">--</div>
+    </div>
+  </div>
+
+  <div id="jnc-status-banner" class="jnc-banner">正在读取最新持仓与《明日交易锦囊》...</div>
+
+  <div class="jnc-cal-ctrl">
+    <button class="jnc-btn" id="jnc-prev-m">◀ 上月</button>
+    <strong id="jnc-month-label" style="font-size:15px;">2026年 12月</strong>
+    <button class="jnc-btn" id="jnc-next-m">下月 ▶</button>
+  </div>
+
+  <div class="jnc-grid">
+    <div class="jnc-weekday">周日</div>
+    <div class="jnc-weekday">周一</div>
+    <div class="jnc-weekday">周二</div>
+    <div class="jnc-weekday">周三</div>
+    <div class="jnc-weekday">周四</div>
+    <div class="jnc-weekday">周五</div>
+    <div class="jnc-weekday">周六</div>
+  </div>
+  <div id="jnc-days-grid" class="jnc-grid" style="margin-top:6px;"></div>
+</div>
+
+<!-- 每日《交易锦囊 / 实盘日记》弹窗 -->
+<div id="jnc-modal-mask" onclick="if(event.target===this)this.style.display='none'">
+  <div id="jnc-modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="jnc-modal-title" style="margin:0;font-size:16px;">交易手册详情</h3>
+      <button class="jnc-btn" onclick="document.getElementById('jnc-modal-mask').style.display='none'">关闭</button>
+    </div>
+    <div id="jnc-modal-body"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 数据源由构建脚本自动注入为 window.__JIN_NANG_DATA__，也支持降级 fetch
+  function bootJinNang(data) {
+    if (!data) return;
+    const isOfficial = data.mode === 'official';
+    const modeEl = document.getElementById('jnc-mode');
+    modeEl.textContent = isOfficial ? '2027 正式实盘运行中' : '2026 沙盒试跑期 (2027-01-01清零起跑)';
+    if (isOfficial) modeEl.classList.add('official');
+
+    document.getElementById('jnc-updated').textContent = data.updated_at || '--';
+    document.getElementById('jnc-assets').textContent = '¥' + Number(data.total_assets).toLocaleString('zh-CN', {minimumFractionDigits: 2});
+    document.getElementById('jnc-cash').textContent = '¥' + Number(data.cash).toLocaleString('zh-CN', {minimumFractionDigits: 2});
+
+    const ret = Number(data.total_return_pct || 0);
+    const retEl = document.getElementById('jnc-ret');
+    retEl.textContent = (ret >= 0 ? '+' : '') + ret.toFixed(2) + '%';
+    retEl.className = 'jnc-card-val ' + (ret > 0 ? 'jnc-up' : (ret < 0 ? 'jnc-down' : ''));
+
+    const totalClosed = (data.win_trades || 0) + (data.loss_trades || 0);
+    const wr = totalClosed > 0 ? ((data.win_trades / totalClosed) * 100).toFixed(1) + '%' : '暂无平仓';
+    document.getElementById('jnc-winrate').textContent = `${wr} (${data.win_trades || 0}胜/${data.loss_trades || 0}负)`;
+
+    // 渲染当前持仓与明日锦囊横幅
+    const banner = document.getElementById('jnc-status-banner');
+    let bannerHtml = '';
+    if (data.position) {
+      const p = data.position;
+      const uCls = p.unrealized_pct >= 0 ? 'jnc-up' : 'jnc-down';
+      bannerHtml += `<div>📌 <strong>当前持仓（第 ${p.hold_days}/5 天）</strong>：${p.name} (${p.code}) · ${p.shares}股 · 成本 <strong>${p.buy_price}</strong> → 现价 <strong>${p.current_price}</strong> · 浮盈 <strong class="${uCls}">${p.unrealized_pct >= 0 ? '+' : ''}${p.unrealized_pct}%</strong>（止盈锚 ${p.take_profit_price} / 止损锚 ${p.stop_loss_price}）</div>`;
+    } else {
+      bannerHtml += `<div>💤 <strong>当前持仓</strong>：空仓持有现金（¥${Number(data.cash).toLocaleString()}）</div>`;
+    }
+    if (data.pending_plan) {
+      const pl = data.pending_plan;
+      if (pl.has_target) {
+        bannerHtml += `<div style="margin-top:4px;color:#93c5fd;">📋 <strong>明日作战锦囊</strong>：计划开盘买入 <strong>${pl.name} (${pl.code})</strong> · 安全价格窗 <strong>${pl.buy_zone[0]} ~ ${pl.buy_zone[1]}</strong> 元 · ${pl.reason}</div>`;
+      } else {
+        bannerHtml += `<div style="margin-top:4px;color:#9ca3af;">📋 <strong>明日作战锦囊</strong>：${pl.reason}</div>`;
+      }
+    }
+    banner.innerHTML = bannerHtml;
+
+    // 日历渲染逻辑
+    const events = data.calendar_events || {};
+    const allDates = Object.keys(events).sort();
+    const anchorDate = allDates.length > 0 ? allDates[allDates.length - 1] : '2026-12-11';
+    let curYear = parseInt(anchorDate.slice(0, 4), 10);
+    let curMonth = parseInt(anchorDate.slice(5, 7), 10) - 1;
+
+    function openDayModal(dateStr, ev) {
+      document.getElementById('jnc-modal-title').textContent = `📖 ${dateStr} · ${ev ? ev.badge : '休市/无记录'}`;
+      const body = document.getElementById('jnc-modal-body');
+      if (!ev) {
+        body.innerHTML = '<div class="jnc-log-item">该日期为非交易日或暂无模拟盘运行记录。</div>';
+      } else {
+        let html = `<div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">当日总资产：¥${Number(ev.assets).toLocaleString()} · 累计收益率：${ev.total_return_pct >= 0 ? '+' : ''}${ev.total_return_pct}%</div>`;
+        html += (ev.logs || []).map(line => `<div class="jnc-log-item">${line}</div>`).join('');
+        body.innerHTML = html;
+      }
+      document.getElementById('jnc-modal-mask').style.display = 'flex';
+    }
+
+    function renderCalendar() {
+      document.getElementById('jnc-month-label').textContent = `${curYear}年 ${curMonth + 1}月`;
+      const grid = document.getElementById('jnc-days-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(curYear, curMonth, 1).getDay();
+      const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'jnc-cell empty';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${curYear}-${String(curMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const ev = events[dateStr];
+        const cell = document.createElement('div');
+        cell.className = 'jnc-cell';
+
+        if (ev) {
+          if (ev.type === 'plan') {
+            cell.classList.add('plan');
+            cell.innerHTML = `
+              <div class="jnc-cell-top"><span>${d}</span><span class="jnc-cell-tag" style="color:#60a5fa;">${ev.badge}</span></div>
+              <div class="jnc-cell-pct" style="color:#93c5fd;font-size:11px;">点击查看计划</div>
+            `;
+          } else {
+            const pct = Number(ev.day_pct || 0);
+            if (pct > 0) cell.classList.add('win');
+            else if (pct < 0) cell.classList.add('loss');
+            const pctCls = pct > 0 ? 'jnc-up' : (pct < 0 ? 'jnc-down' : '');
+            cell.innerHTML = `
+              <div class="jnc-cell-top"><span>${d}</span><span class="jnc-cell-tag">${ev.badge}</span></div>
+              <div class="jnc-cell-pct ${pctCls}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</div>
+            `;
+          }
+        } else {
+          cell.innerHTML = `<div class="jnc-cell-top"><span style="opacity:0.45;">${d}</span></div>`;
+        }
+        cell.onclick = () => openDayModal(dateStr, ev);
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById('jnc-prev-m').onclick = () => {
+      curMonth--;
+      if (curMonth < 0) { curMonth = 11; curYear--; }
+      renderCalendar();
+    };
+    document.getElementById('jnc-next-m').onclick = () => {
+      curMonth++;
+      if (curMonth > 11) { curMonth = 0; curYear++; }
+      renderCalendar();
+    };
+    renderCalendar();
+  }
+
+  if (window.__JIN_NANG_DATA__) {
+    bootJinNang(window.__JIN_NANG_DATA__);
+  } else {
+    fetch('./data/jin_nang_ledger.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(bootJinNang)
+      .catch(() => {});
+  }
+})();
+</script>
