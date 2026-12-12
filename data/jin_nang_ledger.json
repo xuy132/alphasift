@@ -1,0 +1,289 @@
+{
+  "title": "AlphaSift · 锦囊策 | 10万实盘作战日历",
+  "mode": "sandbox",
+  "initial_capital": 100000.0,
+  "cash": 344.53,
+  "total_assets": 110180.53,
+  "total_return_pct": 10.18,
+  "win_trades": 1,
+  "loss_trades": 0,
+  "position": {
+    "code": "600398",
+    "name": "海澜之家",
+    "industry": "服装家纺",
+    "buy_date": "2026-12-11",
+    "buy_price": 6.88,
+    "current_price": 6.78,
+    "shares": 16200,
+    "total_cost": 111511.73,
+    "hold_days": 0,
+    "stop_loss_price": 6.54,
+    "take_profit_price": 7.43,
+    "unrealized_pnl": -1675.73,
+    "unrealized_pct": -1.5,
+    "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+    "pending_exit_reason": ""
+  },
+  "pending_plan": {
+    "has_target": true,
+    "signal_date": "2026-12-11",
+    "code": "000999",
+    "name": "华润三九",
+    "industry": "化学制药",
+    "ref_close": 27.0,
+    "hit_count": 6,
+    "strategies": [
+      "均衡多因子",
+      "低波质量",
+      "稳健价值",
+      "均衡多因子 AI",
+      "低波质量 AI",
+      "稳健价值 AI"
+    ],
+    "avg_score": 81.3,
+    "buy_zone": [
+      26.19,
+      28.08
+    ],
+    "take_profit_ref": 29.16,
+    "stop_loss_ref": 25.65,
+    "max_hold_days": 5,
+    "reason": "获【均衡多因子 + 低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】6策略共振（均分 81.3），所属赛道处于正超额区间，公告排雷通过。",
+    "backup": {
+      "code": "600428",
+      "name": "中远海特",
+      "ref_close": 11.85
+    }
+  },
+  "settled_dates": [
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11"
+  ],
+  "calendar_events": {
+    "2026-12-07": {
+      "date": "2026-12-07",
+      "type": "settled",
+      "badge": "空仓观望",
+      "assets": 100000.0,
+      "day_pnl": 0.0,
+      "day_pct": 0.0,
+      "total_return_pct": 0.0,
+      "logs": [
+        "💤 【空仓休息】空仓等待信号"
+      ],
+      "position_snapshot": null
+    },
+    "2026-12-08": {
+      "date": "2026-12-08",
+      "type": "settled",
+      "badge": "开盘建仓",
+      "assets": 102891.12,
+      "day_pnl": 2891.12,
+      "day_pct": 2.89,
+      "total_return_pct": 2.89,
+      "logs": [
+        "🟢 【开盘建仓】九安医疗(002432) 开盘价 48.88 元买入 2000 股（含万五费 48.88 元，共 97808.88 元），当日收盘 50.35 元。"
+      ],
+      "position_snapshot": {
+        "code": "002432",
+        "name": "九安医疗",
+        "industry": "医疗器械",
+        "buy_date": "2026-12-08",
+        "buy_price": 48.88,
+        "current_price": 50.01,
+        "shares": 2000,
+        "total_cost": 97808.88,
+        "hold_days": 3,
+        "stop_loss_price": 46.44,
+        "take_profit_price": 52.79,
+        "unrealized_pnl": 2211.12,
+        "unrealized_pct": 2.26,
+        "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-09": {
+      "date": "2026-12-09",
+      "type": "settled",
+      "badge": "持仓 T+1",
+      "assets": 100971.12,
+      "day_pnl": -1920.0,
+      "day_pct": -1.87,
+      "total_return_pct": 0.97,
+      "logs": [
+        "📊 【持仓观察 第1/5天】九安医疗(002432) 成本 48.88 → 现价 49.39，浮动盈亏 +971.12 元 (+0.99%)"
+      ],
+      "position_snapshot": {
+        "code": "002432",
+        "name": "九安医疗",
+        "industry": "医疗器械",
+        "buy_date": "2026-12-08",
+        "buy_price": 48.88,
+        "current_price": 50.01,
+        "shares": 2000,
+        "total_cost": 97808.88,
+        "hold_days": 3,
+        "stop_loss_price": 46.44,
+        "take_profit_price": 52.79,
+        "unrealized_pnl": 2211.12,
+        "unrealized_pct": 2.26,
+        "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-10": {
+      "date": "2026-12-10",
+      "type": "settled",
+      "badge": "持仓 T+2",
+      "assets": 102211.12,
+      "day_pnl": 1240.0,
+      "day_pct": 1.23,
+      "total_return_pct": 2.21,
+      "logs": [
+        "📊 【持仓观察 第2/5天】九安医疗(002432) 成本 48.88 → 现价 50.01，浮动盈亏 +2211.12 元 (+2.26%)"
+      ],
+      "position_snapshot": {
+        "code": "002432",
+        "name": "九安医疗",
+        "industry": "医疗器械",
+        "buy_date": "2026-12-08",
+        "buy_price": 48.88,
+        "current_price": 50.01,
+        "shares": 2000,
+        "total_cost": 97808.88,
+        "hold_days": 3,
+        "stop_loss_price": 46.44,
+        "take_profit_price": 52.79,
+        "unrealized_pnl": 2211.12,
+        "unrealized_pct": 2.26,
+        "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-11": {
+      "date": "2026-12-11",
+      "type": "settled",
+      "badge": "换仓买入",
+      "assets": 110180.53,
+      "day_pnl": 7969.41,
+      "day_pct": 7.8,
+      "total_return_pct": 10.18,
+      "logs": [
+        "🔴 【开盘清仓】九安医疗(002432) 以 54.86 元卖出 2000 股，净盈亏 +11856.26 元 (+12.12%)。原因：大幅高开 +9.70% 触发开盘止盈落袋",
+        "🟢 【开盘换仓买入】海澜之家(600398) 开盘价 6.88 元买入 16200 股（含万五费 55.73 元，共 111511.73 元），当日收盘 6.78 元。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 6.78,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 0,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": -1675.73,
+        "unrealized_pct": -1.5,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-14": {
+      "date": "2026-12-14",
+      "type": "plan",
+      "badge": "明日锦囊",
+      "assets": 110180.53,
+      "day_pnl": 0.0,
+      "day_pct": 0.0,
+      "total_return_pct": 10.18,
+      "logs": [
+        "🛡️ 【明日持仓防守锦囊】继续持有 海澜之家(600398)（第 1/5 天）：止盈警戒线 7.43 元（+8%），硬止损线 6.54 元（-5%）。"
+      ],
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-11",
+        "code": "000999",
+        "name": "华润三九",
+        "industry": "化学制药",
+        "ref_close": 27.0,
+        "hit_count": 6,
+        "strategies": [
+          "均衡多因子",
+          "低波质量",
+          "稳健价值",
+          "均衡多因子 AI",
+          "低波质量 AI",
+          "稳健价值 AI"
+        ],
+        "avg_score": 81.3,
+        "buy_zone": [
+          26.19,
+          28.08
+        ],
+        "take_profit_ref": 29.16,
+        "stop_loss_ref": 25.65,
+        "max_hold_days": 5,
+        "reason": "获【均衡多因子 + 低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】6策略共振（均分 81.3），所属赛道处于正超额区间，公告排雷通过。",
+        "backup": {
+          "code": "600428",
+          "name": "中远海特",
+          "ref_close": 11.85
+        }
+      }
+    }
+  },
+  "trades_history": [
+    {
+      "code": "002432",
+      "name": "九安医疗",
+      "buy_date": "2026-12-08",
+      "buy_price": 48.88,
+      "sell_date": "2026-12-11",
+      "sell_price": 54.86,
+      "shares": 2000,
+      "hold_days": 3,
+      "net_pnl": 11856.26,
+      "pnl_pct": 12.12,
+      "reason": "大幅高开 +9.70% 触发开盘止盈落袋",
+      "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。"
+    }
+  ],
+  "equity_curve": [
+    {
+      "date": "2026-12-07",
+      "assets": 100000.0,
+      "return_pct": 0.0,
+      "day_pct": 0.0
+    },
+    {
+      "date": "2026-12-08",
+      "assets": 102891.12,
+      "return_pct": 2.89,
+      "day_pct": 2.89
+    },
+    {
+      "date": "2026-12-09",
+      "assets": 100971.12,
+      "return_pct": 0.97,
+      "day_pct": -1.87
+    },
+    {
+      "date": "2026-12-10",
+      "assets": 102211.12,
+      "return_pct": 2.21,
+      "day_pct": 1.23
+    },
+    {
+      "date": "2026-12-11",
+      "assets": 110180.53,
+      "return_pct": 10.18,
+      "day_pct": 7.8
+    }
+  ],
+  "updated_at": "2026-12-12 18:54:02"
+}
