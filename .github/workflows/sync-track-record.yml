@@ -14,7 +14,7 @@ jobs:
   sync-and-inject:
     runs-on: ubuntu-latest
     steps:
-      # 第 1 步：拉取 main 分支到 main_src（存放自定义脚本、日历组件及永久账本）
+      # 第 1 步：拉取 main 分支到 main_src（存放自定义脚本、日历组件、行情弹窗及永久账本）
       - name: 拉取 main 分支（读取自定义组件与永久账本）
         uses: actions/checkout@v4
         with:
@@ -28,20 +28,29 @@ jobs:
           fetch-depth: 0
           path: track_src
 
-      # 第 3 步：对齐上游 track-record 数据并运行《锦囊策》10万模拟盘自动结算
-      - name: 同步上游数据并结算《锦囊策》10万账本
+      # 第 3 步：对齐上游数据（停更/删库容错）→ 本地实时兜底补位 → 结算《锦囊策》10万账本并持久化
+      - name: 同步上游数据、兜底补位并结算《锦囊策》10万账本
         run: |
           cd track_src
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git remote add upstream https://github.com/ZhuLinsen/alphasift.git || true
-          git fetch upstream track-record
-          git checkout -B track-record
-          git reset --hard upstream/track-record
+          if git fetch upstream track-record; then
+            git checkout -B track-record
+            git reset --hard upstream/track-record
+          else
+            echo "⚠️ 上游仓库暂不可达或已停更，保留现有 track-record 分支并启动本地实时引擎接管！"
+          fi
 
-          # 运行《锦囊策》全自动结算与明日锦囊生成脚本
+          # 切回 main_src：先跑本地实时兜底选股/盘面补位，再跑《锦囊策》10万实盘结算（含 >=15:45 时间锁与双指数日线锚定）
           cd ../main_src
+          if [ -f scripts/fallback_screener.py ]; then
+            python3 scripts/fallback_screener.py
+          else
+            echo "⚠️ 未检测到 scripts/fallback_screener.py，跳过上游滞后/停更本地补位"
+          fi
+
           python3 scripts/jin_nang_ce.py
 
           # 将最新账本 JSON 同步一份到 track_src/data/ 供前端降级读取
