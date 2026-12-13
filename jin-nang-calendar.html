@@ -1,7 +1,7 @@
 <style>
   #jnc-board {
     max-width: 1280px;
-    margin: 18px auto;
+    margin: 22px auto 18px;
     padding: 18px 20px;
     border-radius: 14px;
     background: linear-gradient(145deg, rgba(24, 28, 38, 0.92), rgba(16, 19, 27, 0.96));
@@ -9,26 +9,34 @@
     color: #e5e7eb;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    box-sizing: border-box;
+    width: 100%;
+    overflow: hidden;
+  }
+  #jnc-board *, #jnc-board *::before, #jnc-board *::after {
+    box-sizing: border-box;
   }
   .jnc-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     padding-bottom: 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .jnc-title-group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
   .jnc-title {
     font-size: 17px;
     font-weight: 700;
     color: #f9fafb;
     margin: 0;
+    line-height: 1.35;
   }
   .jnc-mode-badge {
     font-size: 11px;
@@ -46,7 +54,7 @@
   }
   .jnc-metrics {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin: 14px 0;
   }
@@ -55,6 +63,7 @@
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 10px;
     padding: 10px 14px;
+    min-width: 0;
   }
   .jnc-card-label {
     font-size: 12px;
@@ -65,6 +74,7 @@
     font-size: 18px;
     font-weight: 700;
     color: #f3f4f6;
+    word-break: break-all;
   }
   .jnc-up { color: #f87171 !important; }
   .jnc-down { color: #4ade80 !important; }
@@ -76,6 +86,7 @@
     font-size: 13px;
     line-height: 1.6;
     margin-bottom: 16px;
+    word-break: break-word;
   }
   .jnc-cal-ctrl {
     display: flex;
@@ -93,10 +104,12 @@
     font-size: 12px;
   }
   .jnc-btn:hover { background: rgba(255, 255, 255, 0.16); }
+  /* 关键修复：使用 minmax(0, 1fr) 强制 7 列严格平分宽度，防止子元素撑破容器 */
   .jnc-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 6px;
+    width: 100%;
   }
   .jnc-weekday {
     text-align: center;
@@ -106,6 +119,7 @@
   }
   .jnc-cell {
     min-height: 68px;
+    min-width: 0;
     padding: 6px 8px;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.025);
@@ -115,6 +129,7 @@
     justify-content: space-between;
     cursor: pointer;
     transition: all 0.15s ease;
+    overflow: hidden;
   }
   .jnc-cell:hover {
     border-color: rgba(96, 165, 250, 0.6);
@@ -140,22 +155,77 @@
   .jnc-cell-top {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 3px;
     font-size: 12px;
     color: #d1d5db;
+    min-width: 0;
   }
   .jnc-cell-tag {
     font-size: 10px;
-    padding: 1px 5px;
+    padding: 1px 4px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.08);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-width: 100%;
   }
   .jnc-cell-pct {
     font-size: 12px;
     font-weight: 700;
     margin-top: 4px;
+    white-space: nowrap;
+  }
+  /* 手机端专属自适应样式（屏幕 <= 640px） */
+  @media (max-width: 640px) {
+    #jnc-board {
+      margin: 14px 0;
+      padding: 12px 10px;
+      border-radius: 10px;
+    }
+    .jnc-title {
+      font-size: 15px;
+    }
+    .jnc-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .jnc-card {
+      padding: 8px 10px;
+    }
+    .jnc-card-val {
+      font-size: 15px;
+    }
+    .jnc-grid {
+      gap: 3px;
+    }
+    .jnc-weekday {
+      font-size: 11px;
+    }
+    .jnc-cell {
+      min-height: 54px;
+      padding: 4px 3px;
+      border-radius: 6px;
+    }
+    .jnc-cell-top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      font-size: 11px;
+    }
+    .jnc-cell-tag {
+      font-size: 9px;
+      padding: 1px 3px;
+      width: 100%;
+      text-align: center;
+    }
+    .jnc-cell-pct {
+      font-size: 10px;
+      margin-top: 2px;
+      text-align: center;
+      width: 100%;
+    }
   }
   /* 日记/锦囊详情弹窗 */
   #jnc-modal-mask {
@@ -174,7 +244,9 @@
     border-radius: 14px;
     max-width: 560px;
     width: 100%;
-    padding: 20px;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 18px;
     color: #f3f4f6;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   }
@@ -185,6 +257,7 @@
     background: rgba(255, 255, 255, 0.04);
     font-size: 13px;
     line-height: 1.55;
+    word-break: break-word;
   }
 </style>
 
@@ -194,7 +267,7 @@
       <h2 class="jnc-title">🧭 AlphaSift · 锦囊策 | 10万实盘作战日历</h2>
       <span id="jnc-mode" class="jnc-mode-badge">加载中...</span>
     </div>
-    <div style="font-size:12px;color:#9ca3af;">
+    <div style="font-size:12px;color:#9ca3af;line-height:1.4;">
       费率：双边万五(最低5元) · 规则：次日开盘[-3%,+4%]买入 / +8%止盈 / -5%止损 / T+5平仓 · 更新：<span id="jnc-updated">--</span>
     </div>
   </div>
@@ -251,7 +324,6 @@
 
 <script>
 (function() {
-  // 数据源由构建脚本自动注入为 window.__JIN_NANG_DATA__，也支持降级 fetch
   function bootJinNang(data) {
     if (!data) return;
     const isOfficial = data.mode === 'official';
@@ -272,7 +344,6 @@
     const wr = totalClosed > 0 ? ((data.win_trades / totalClosed) * 100).toFixed(1) + '%' : '暂无平仓';
     document.getElementById('jnc-winrate').textContent = `${wr} (${data.win_trades || 0}胜/${data.loss_trades || 0}负)`;
 
-    // 渲染当前持仓与明日锦囊横幅
     const banner = document.getElementById('jnc-status-banner');
     let bannerHtml = '';
     if (data.position) {
@@ -292,7 +363,6 @@
     }
     banner.innerHTML = bannerHtml;
 
-    // 日历渲染逻辑
     const events = data.calendar_events || {};
     const allDates = Object.keys(events).sort();
     const anchorDate = allDates.length > 0 ? allDates[allDates.length - 1] : '2026-12-11';
@@ -337,7 +407,7 @@
             cell.classList.add('plan');
             cell.innerHTML = `
               <div class="jnc-cell-top"><span>${d}</span><span class="jnc-cell-tag" style="color:#60a5fa;">${ev.badge}</span></div>
-              <div class="jnc-cell-pct" style="color:#93c5fd;font-size:11px;">点击查看计划</div>
+              <div class="jnc-cell-pct" style="color:#93c5fd;font-size:10px;">看计划</div>
             `;
           } else {
             const pct = Number(ev.day_pct || 0);
