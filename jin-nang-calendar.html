@@ -104,7 +104,7 @@
     font-size: 12px;
   }
   .jnc-btn:hover { background: rgba(255, 255, 255, 0.16); }
-  /* 关键修复：使用 minmax(0, 1fr) 强制 7 列严格平分宽度，防止子元素撑破容器 */
+  /* PC端默认：7列（周日 ~ 周六） */
   .jnc-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -177,7 +177,7 @@
     margin-top: 4px;
     white-space: nowrap;
   }
-  /* 手机端专属自适应样式（屏幕 <= 640px） */
+  /* 手机端专属（屏幕 <= 640px）：隐藏周末两列，仅显示周一至周五（5列交易日） */
   @media (max-width: 640px) {
     #jnc-board {
       margin: 14px 0;
@@ -198,31 +198,35 @@
       font-size: 15px;
     }
     .jnc-grid {
-      gap: 3px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .jnc-weekend {
+      display: none !important;
     }
     .jnc-weekday {
-      font-size: 11px;
+      font-size: 12px;
     }
     .jnc-cell {
-      min-height: 54px;
-      padding: 4px 3px;
-      border-radius: 6px;
+      min-height: 60px;
+      padding: 5px 4px;
+      border-radius: 7px;
     }
     .jnc-cell-top {
       flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
+      align-items: center;
+      gap: 3px;
       font-size: 11px;
     }
     .jnc-cell-tag {
-      font-size: 9px;
-      padding: 1px 3px;
+      font-size: 10px;
+      padding: 1px 4px;
       width: 100%;
       text-align: center;
     }
     .jnc-cell-pct {
-      font-size: 10px;
-      margin-top: 2px;
+      font-size: 11px;
+      margin-top: 3px;
       text-align: center;
       width: 100%;
     }
@@ -300,13 +304,13 @@
   </div>
 
   <div class="jnc-grid">
-    <div class="jnc-weekday">周日</div>
+    <div class="jnc-weekday jnc-weekend">周日</div>
     <div class="jnc-weekday">周一</div>
     <div class="jnc-weekday">周二</div>
     <div class="jnc-weekday">周三</div>
     <div class="jnc-weekday">周四</div>
     <div class="jnc-weekday">周五</div>
-    <div class="jnc-weekday">周六</div>
+    <div class="jnc-weekday jnc-weekend">周六</div>
   </div>
   <div id="jnc-days-grid" class="jnc-grid" style="margin-top:6px;"></div>
 </div>
@@ -390,17 +394,21 @@
       const firstDay = new Date(curYear, curMonth, 1).getDay();
       const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
 
+      // 补齐月初空白格（标记周日/周六为 jnc-weekend，手机端自动隐藏）
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement('div');
-        empty.className = 'jnc-cell empty';
+        empty.className = 'jnc-cell empty' + ((i === 0 || i === 6) ? ' jnc-weekend' : '');
         grid.appendChild(empty);
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(curYear, curMonth, d);
+        const dow = dateObj.getDay();
+        const isWeekend = (dow === 0 || dow === 6);
         const dateStr = `${curYear}-${String(curMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const ev = events[dateStr];
         const cell = document.createElement('div');
-        cell.className = 'jnc-cell';
+        cell.className = 'jnc-cell' + (isWeekend ? ' jnc-weekend' : '');
 
         if (ev) {
           if (ev.type === 'plan') {
