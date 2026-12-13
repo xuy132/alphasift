@@ -152,31 +152,24 @@
     background: rgba(34, 197, 94, 0.08);
     border-color: rgba(34, 197, 94, 0.28);
   }
-  .jnc-cell-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 3px;
-    font-size: 12px;
-    color: #d1d5db;
-    min-width: 0;
+
+  /* 仅电脑端（宽度 > 640px）：周六、周日极淡暖灰/蓝灰底色 */
+  @media (min-width: 641px) {
+    .jnc-cell.jnc-weekend:not(.empty):not(.win):not(.loss):not(.plan) {
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.065), rgba(168, 162, 158, 0.045));
+      border-color: rgba(148, 163, 184, 0.14);
+    }
+    .jnc-cell.jnc-weekend:not(.empty):not(.win):not(.loss):not(.plan) .jnc-cell-top > span:first-child {
+      color: rgba(203, 213, 225, 0.72);
+    }
+    .jnc-cell.jnc-weekend.win {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.09), rgba(148, 163, 184, 0.035));
+    }
+    .jnc-cell.jnc-weekend.loss {
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), rgba(148, 163, 184, 0.035));
+    }
   }
-  .jnc-cell-tag {
-    font-size: 10px;
-    padding: 1px 4px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
-  .jnc-cell-pct {
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 4px;
-    white-space: nowrap;
-  }
+
   /* 手机端专属（屏幕 <= 640px）：隐藏周末两列，仅显示周一至周五（5列交易日） */
   @media (max-width: 640px) {
     #jnc-board {
