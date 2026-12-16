@@ -3,8 +3,8 @@
   "mode": "sandbox",
   "initial_capital": 100000.0,
   "cash": 344.53,
-  "total_assets": 116498.53,
-  "total_return_pct": 16.5,
+  "total_assets": 113906.53,
+  "total_return_pct": 13.91,
   "win_trades": 1,
   "loss_trades": 0,
   "position": {
@@ -13,46 +13,44 @@
     "industry": "服装家纺",
     "buy_date": "2026-12-11",
     "buy_price": 6.88,
-    "current_price": 7.17,
+    "current_price": 7.01,
     "shares": 16200,
     "total_cost": 111511.73,
-    "hold_days": 2,
+    "hold_days": 3,
     "stop_loss_price": 6.54,
     "take_profit_price": 7.43,
-    "unrealized_pnl": 4642.27,
-    "unrealized_pct": 4.16,
+    "unrealized_pnl": 2050.27,
+    "unrealized_pct": 1.84,
     "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
     "pending_exit_reason": ""
   },
   "pending_plan": {
     "has_target": true,
-    "signal_date": "2026-12-15",
-    "code": "603345",
-    "name": "安井食品",
-    "industry": "食品",
-    "ref_close": 95.06,
-    "hit_count": 6,
+    "signal_date": "2026-12-16",
+    "code": "600901",
+    "name": "江苏金租",
+    "industry": "非银行金融",
+    "ref_close": 8.01,
+    "hit_count": 4,
     "strategies": [
-      "均衡多因子",
-      "趋势质量",
+      "低波质量",
       "稳健价值",
-      "均衡多因子 AI",
-      "趋势质量 AI",
+      "低波质量 AI",
       "稳健价值 AI"
     ],
-    "avg_score": 77.1,
+    "avg_score": 85.2,
     "buy_zone": [
-      92.21,
-      98.86
+      7.77,
+      8.33
     ],
-    "take_profit_ref": 102.66,
-    "stop_loss_ref": 90.31,
+    "take_profit_ref": 8.65,
+    "stop_loss_ref": 7.61,
     "max_hold_days": 5,
-    "reason": "获【均衡多因子 + 趋势质量 + 稳健价值 + 均衡多因子 AI + 趋势质量 AI + 稳健价值 AI】6策略共振（均分 77.1），所属赛道处于正超额区间，公告排雷通过。",
+    "reason": "获【低波质量 + 稳健价值 + 低波质量 AI + 稳健价值 AI】4策略共振（均分 85.2），所属赛道处于正超额区间，公告排雷通过。",
     "backup": {
-      "code": "000999",
-      "name": "华润三九",
-      "ref_close": 27.72
+      "code": "603345",
+      "name": "安井食品",
+      "ref_close": 92.63
     }
   },
   "settled_dates": [
@@ -62,7 +60,8 @@
     "2026-12-10",
     "2026-12-11",
     "2026-12-14",
-    "2026-12-15"
+    "2026-12-15",
+    "2026-12-16"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -316,6 +315,66 @@
           "ref_close": 27.72
         }
       }
+    },
+    "2026-12-16": {
+      "date": "2026-12-16",
+      "type": "settled",
+      "badge": "持仓 T+3",
+      "assets": 113906.53,
+      "day_pnl": -2592.0,
+      "day_pct": -2.22,
+      "total_return_pct": 13.91,
+      "logs": [
+        "📊 【持仓观察 第3/5天】海澜之家(600398) 成本 6.88 → 现价 7.01，浮动盈亏 +2050.27 元 (+1.84%)",
+        "━━━ 📌 2026-12-16 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 海澜之家(600398)（将进入第 4/5 个交易日）：止盈警戒线 7.43 元（+8%），硬止损线 6.54 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 7.01,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 3,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": 2050.27,
+        "unrealized_pct": 1.84,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-16",
+        "code": "600901",
+        "name": "江苏金租",
+        "industry": "非银行金融",
+        "ref_close": 8.01,
+        "hit_count": 4,
+        "strategies": [
+          "低波质量",
+          "稳健价值",
+          "低波质量 AI",
+          "稳健价值 AI"
+        ],
+        "avg_score": 85.2,
+        "buy_zone": [
+          7.77,
+          8.33
+        ],
+        "take_profit_ref": 8.65,
+        "stop_loss_ref": 7.61,
+        "max_hold_days": 5,
+        "reason": "获【低波质量 + 稳健价值 + 低波质量 AI + 稳健价值 AI】4策略共振（均分 85.2），所属赛道处于正超额区间，公告排雷通过。",
+        "backup": {
+          "code": "603345",
+          "name": "安井食品",
+          "ref_close": 92.63
+        }
+      }
     }
   },
   "trades_history": [
@@ -376,7 +435,13 @@
       "assets": 116498.53,
       "return_pct": 16.5,
       "day_pct": 0.7
+    },
+    {
+      "date": "2026-12-16",
+      "assets": 113906.53,
+      "return_pct": 13.91,
+      "day_pct": -2.22
     }
   ],
-  "updated_at": "2026-12-16 12:54:05"
+  "updated_at": "2026-12-16 18:54:12"
 }
