@@ -3,8 +3,8 @@
   "mode": "sandbox",
   "initial_capital": 100000.0,
   "cash": 344.53,
-  "total_assets": 113906.53,
-  "total_return_pct": 13.91,
+  "total_assets": 112772.53,
+  "total_return_pct": 12.77,
   "win_trades": 1,
   "loss_trades": 0,
   "position": {
@@ -13,44 +13,44 @@
     "industry": "服装家纺",
     "buy_date": "2026-12-11",
     "buy_price": 6.88,
-    "current_price": 7.01,
+    "current_price": 6.94,
     "shares": 16200,
     "total_cost": 111511.73,
-    "hold_days": 3,
+    "hold_days": 4,
     "stop_loss_price": 6.54,
     "take_profit_price": 7.43,
-    "unrealized_pnl": 2050.27,
-    "unrealized_pct": 1.84,
+    "unrealized_pnl": 916.27,
+    "unrealized_pct": 0.82,
     "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
     "pending_exit_reason": ""
   },
   "pending_plan": {
     "has_target": true,
-    "signal_date": "2026-12-16",
-    "code": "600901",
-    "name": "江苏金租",
-    "industry": "非银行金融",
-    "ref_close": 8.01,
+    "signal_date": "2026-12-17",
+    "code": "000729",
+    "name": "燕京啤酒",
+    "industry": "饮料",
+    "ref_close": 12.26,
     "hit_count": 4,
     "strategies": [
-      "低波质量",
       "稳健价值",
-      "低波质量 AI",
-      "稳健价值 AI"
+      "缩量回踩",
+      "稳健价值 AI",
+      "缩量回踩 AI"
     ],
-    "avg_score": 85.2,
+    "avg_score": 79.2,
     "buy_zone": [
-      7.77,
-      8.33
+      11.89,
+      12.75
     ],
-    "take_profit_ref": 8.65,
-    "stop_loss_ref": 7.61,
+    "take_profit_ref": 13.24,
+    "stop_loss_ref": 11.65,
     "max_hold_days": 5,
-    "reason": "获【低波质量 + 稳健价值 + 低波质量 AI + 稳健价值 AI】4策略共振（均分 85.2），所属赛道处于正超额区间，公告排雷通过。",
+    "reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
     "backup": {
-      "code": "603345",
-      "name": "安井食品",
-      "ref_close": 92.63
+      "code": "600415",
+      "name": "小商品城",
+      "ref_close": 12.49
     }
   },
   "settled_dates": [
@@ -61,7 +61,8 @@
     "2026-12-11",
     "2026-12-14",
     "2026-12-15",
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-17"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -375,6 +376,66 @@
           "ref_close": 92.63
         }
       }
+    },
+    "2026-12-17": {
+      "date": "2026-12-17",
+      "type": "settled",
+      "badge": "持仓 T+4",
+      "assets": 112772.53,
+      "day_pnl": -1134.0,
+      "day_pct": -1.0,
+      "total_return_pct": 12.77,
+      "logs": [
+        "📊 【持仓观察 第4/5天】海澜之家(600398) 成本 6.88 → 现价 6.94，浮动盈亏 +916.27 元 (+0.82%)",
+        "━━━ 📌 2026-12-17 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🟡 【下一交易日到期预告】海澜之家(600398) 下一开市日将满 T+5 交易日，拟于 15:00 收盘价平仓。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 6.94,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 4,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": 916.27,
+        "unrealized_pct": 0.82,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-17",
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "ref_close": 12.26,
+        "hit_count": 4,
+        "strategies": [
+          "稳健价值",
+          "缩量回踩",
+          "稳健价值 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 79.2,
+        "buy_zone": [
+          11.89,
+          12.75
+        ],
+        "take_profit_ref": 13.24,
+        "stop_loss_ref": 11.65,
+        "max_hold_days": 5,
+        "reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "backup": {
+          "code": "600415",
+          "name": "小商品城",
+          "ref_close": 12.49
+        }
+      }
     }
   },
   "trades_history": [
@@ -441,7 +502,13 @@
       "assets": 113906.53,
       "return_pct": 13.91,
       "day_pct": -2.22
+    },
+    {
+      "date": "2026-12-17",
+      "assets": 112772.53,
+      "return_pct": 12.77,
+      "day_pct": -1.0
     }
   ],
-  "updated_at": "2026-12-17 13:14:54"
+  "updated_at": "2026-12-17 18:54:09"
 }
