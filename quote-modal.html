@@ -266,13 +266,18 @@
     return String(Math.round(n));
   };
   const secidOf = (code) => (code.startsWith("6") ? `1.${code}` : `0.${code}`);
+  const txCodeOf = (code) => (code.startsWith("6") ? `sh${code}` : `sz${code}`);
 
   function weekKey(ds) {
-    const dt = new Date(`${ds}T00:00:00`);
-    if (Number.isNaN(dt.getTime())) return ds;
+    const parts = String(ds).split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return ds;
+    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
     const day = dt.getDay() || 7;
     dt.setDate(dt.getDate() - day + 1);
-    return dt.toISOString().slice(0, 10);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const d = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
   }
 
   function aggregate(daily, tf) {
@@ -330,6 +335,70 @@
     return pts;
   }
 
+  function fetchWithTimeout(url, timeoutMs = 6000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(timer));
+  }
+
+  async function fetchTencentBundle(code) {
+    const sym = txCodeOf(code);
+    const [kr, qr] = await Promise.all([
+      fetchWithTimeout(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${sym},day,,,480,qfq`),
+      fetchWithTimeout(`https://qt.gtimg.cn/q=${sym}`)
+    ]);
+
+    const kj = await kr.json();
+    const node = kj && kj.data && kj.data[sym];
+    const raw = (node && (node.qfqday || node.day)) || [];
+    if (!Array.isArray(raw) || !raw.length) return null;
+
+    const daily = raw.map((row) => ({
+      date: String(row[0]),
+      open: Number(row[1]),
+      close: Number(row[2]),
+      high: Number(row[3]),
+      low: Number(row[4]),
+      volume: (Number(row[5]) || 0) * 100
+    })).filter((b) => Number.isFinite(b.close));
+    if (!daily.length) return null;
+
+    const qText = await qr.text();
+    const eqIdx = qText.indexOf("=");
+    const parts = eqIdx > -1 ? qText.slice(eqIdx + 2, -2).split("~") : [];
+
+    const lastBar = daily[daily.length - 1];
+    const prevBar = daily.length > 1 ? daily[daily.length - 2] : lastBar;
+    const price = Number(parts[3]) || lastBar.close;
+    const preClose = Number(parts[4]) || prevBar.close;
+    const open = Number(parts[5]) || lastBar.open;
+    const high = Number(parts[33]) || lastBar.high;
+    const low = Number(parts[34]) || lastBar.low;
+    const chg = Number.isFinite(Number(parts[31])) ? Number(parts[31]) : Number((price - preClose).toFixed(2));
+    const pct = Number.isFinite(Number(parts[32])) ? Number(parts[32]) : (preClose ? Number(((chg / preClose) * 100).toFixed(2)) : 0);
+    const volume = (Number(parts[36]) || 0) * 100 || lastBar.volume;
+    const amount = (Number(parts[37]) || 0) * 10000 || Math.round(volume * price);
+
+    return {
+      quote: {
+        name: (parts[1] && parts[1].trim()) || `标的 ${code}`,
+        code,
+        price,
+        preClose,
+        open,
+        high,
+        low,
+        chg,
+        pct,
+        volume,
+        amount,
+        source: "腾讯行情"
+      },
+      daily,
+      intraday: buildFallbackIntraday(preClose, price)
+    };
+  }
+
   function mockData(code) {
     const seed = code.split("").reduce((a, b) => a + b.charCodeAt(0), 0);
     let cur = 10 + (seed % 40) + ((seed % 90) / 100);
@@ -378,9 +447,9 @@
     const secid = secidOf(code);
     try {
       const [qr, kr, tr] = await Promise.all([
-        fetch(`https://push2.eastmoney.com/api/qt/stock/get?secid=${secid}&fields=f43,f44,f45,f46,f47,f48,f57,f58,f60,f169,f170`),
-        fetch(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&end=20500101&lmt=480`),
-        fetch(`https://push2.eastmoney.com/api/qt/stock/trends2/get?secid=${secid}&fields1=f1,f2,f3,f4,f5,f6,f7,f8&fields2=f51,f52,f53,f54,f55,f56,f57,f58&ndays=1`)
+        fetchWithTimeout(`https://push2.eastmoney.com/api/qt/stock/get?secid=${secid}&fields=f43,f44,f45,f46,f47,f48,f57,f58,f60,f169,f170`),
+        fetchWithTimeout(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&end=20500101&lmt=480`),
+        fetchWithTimeout(`https://push2.eastmoney.com/api/qt/stock/trends2/get?secid=${secid}&fields1=f1,f2,f3,f4,f5,f6,f7,f8&fields2=f51,f52,f53,f54,f55,f56,f57,f58&ndays=1`)
       ]);
       const qj = await qr.json();
       const kj = await kr.json();
@@ -449,6 +518,12 @@
         };
       }
     } catch (_) {}
+
+    try {
+      const txBundle = await fetchTencentBundle(code);
+      if (txBundle) return txBundle;
+    } catch (_) {}
+
     return mockData(code);
   }
 
@@ -536,7 +611,6 @@
         ctx.fillText(v.toFixed(2), w - padR + 6, y + 4);
       }
 
-      // 昨收参考线
       const preY = yAt(pre);
       ctx.save();
       ctx.setLineDash([4, 4]);
@@ -547,7 +621,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 分时均价线
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 1.35;
       ctx.beginPath();
@@ -559,7 +632,6 @@
       });
       ctx.stroke();
 
-      // 分时价格折线
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 1.85;
       ctx.beginPath();
@@ -600,7 +672,6 @@
       return;
     }
 
-    // 日K / 周K / 月K 蜡烛图
     let hi = -Infinity;
     let lo = Infinity;
     for (const b of items) {
