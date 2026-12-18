@@ -13,6 +13,7 @@ permissions: write-all
 jobs:
   sync-and-inject:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       # 第 1 步：拉取 main 分支到 main_src（存放自定义脚本、日历组件、行情弹窗及永久账本）
       - name: 拉取 main 分支（读取自定义组件与永久账本）
@@ -30,6 +31,8 @@ jobs:
 
       # 第 3 步：对齐上游数据（停更/删库容错）→ 本地实时兜底补位 → 结算《锦囊策》10万账本并持久化
       - name: 同步上游数据、兜底补位并结算《锦囊策》10万账本
+        env:
+          TZ: Asia/Shanghai
         run: |
           cd track_src
           git config user.name "github-actions[bot]"
@@ -63,6 +66,7 @@ jobs:
           if [ -n "$(git status --porcelain ledger/jin_nang_ledger.json)" ]; then
             git add ledger/jin_nang_ledger.json
             git commit -m "chore(ledger): 更新《锦囊策》10万模拟盘账本与明日锦囊"
+            git pull --rebase origin main || true
             git push origin main
           fi
 
@@ -109,7 +113,7 @@ jobs:
           # 2. 注入《锦囊策 · 10万实盘作战日历》看板（插入在“01 今日高共识精选”之前）
           if calendar_file.exists() and ledger_file.exists():
               cal_html = calendar_file.read_text(encoding="utf-8").strip()
-              ledger_json = ledger_file.read_text(encoding="utf-8").strip()
+              ledger_json = ledger_file.read_text(encoding="utf-8").strip().replace("</script>", "<\\/script>")
               jnc_start = "<!-- AS_JIN_NANG_START -->"
               jnc_end = "<!-- AS_JIN_NANG_END -->"
               jnc_block = (
@@ -124,7 +128,6 @@ jobs:
                   html,
                   flags=re.DOTALL,
               )
-              # 定位到“01 今日高共识精选”标题上方插入
               target_anchor = re.search(r"(<h[1-4][^>]*>\s*01\s*今日高共识精选)", html)
               if target_anchor:
                   idx = target_anchor.start()
