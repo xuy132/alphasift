@@ -9,6 +9,7 @@
 4. 收盘时间锁：仅在北京时间 >= 15:45（A股 15:30 盘后交易彻底清算落定后）才结算当日行情
 5. 明日计划归属：直接写入当日收盘后的日记底部，不再单独预占未来日期格，彻底免疫长假日期偏移
 6. 买卖与风控：次日开盘 [-3%, +4%] 安全窗买入 / 浮盈>=+8%或高开>=+5%止盈 / 浮亏<=-5%硬止损 / 满T+5收盘平仓
+7. 选股打分：策略 T+5 超额/胜率加权 + 轻量防接盘数值打分（近5日涨幅防追高 + 相对MA20位置防破位）
 """
 
 import json
@@ -212,8 +213,63 @@ def get_strategy_weights() -> dict:
     return weights
 
 
+def calc_light_tech_score(code: str, ref_price: float) -> tuple[float, str]:
+    """
+    轻量防接盘数值打分（基于腾讯日线）：
+    1. 近5日累计涨幅（防连涨追高接盘）
+    2. 相对20日均线位置（防明显破位走弱）
+    返回: (tech_score, 数值摘要说明)
+    """
+    klines = fetch_kline_tencent(code, days=30)
+    if not klines:
+        return 0.0, "无日线数据(中性0分)"
+
+    ordered_dates = sorted(klines.keys())
+    closes = [float(klines[d]["close"]) for d in ordered_dates if float(klines[d]["close"]) > 0]
+    if len(closes) < 6:
+        return 0.0, "K线不足(中性0分)"
+
+    base_now = ref_price if ref_price > 0 else closes[-1]
+    score = 0.0
+    notes = []
+
+    # 1. 近5日涨幅防追高
+    p_5d_ago = closes[-6] if len(closes) >= 6 else closes[0]
+    chg_5d = ((base_now - p_5d_ago) / p_5d_ago * 100.0) if p_5d_ago > 0 else 0.0
+    if chg_5d > 20.0:
+        score -= 12.0
+        notes.append(f"5日涨+{chg_5d:.1f}%防过热(-12)")
+    elif chg_5d > 12.0:
+        score -= 6.0
+        notes.append(f"5日涨+{chg_5d:.1f}%偏高(-6)")
+    elif -4.0 <= chg_5d <= 6.0:
+        score += 3.0
+        notes.append(f"5日涨{chg_5d:+.1f}%节奏稳(+3)")
+    else:
+        notes.append(f"5日涨{chg_5d:+.1f}%(0)")
+
+    # 2. 相对20日均线位置防破位
+    ma20_slice = closes[-20:] if len(closes) >= 20 else closes
+    ma20 = sum(ma20_slice) / len(ma20_slice)
+    bias_ma20 = ((base_now - ma20) / ma20 * 100.0) if ma20 > 0 else 0.0
+    if bias_ma20 < -6.0:
+        score -= 5.0
+        notes.append(f"低于MA20 {bias_ma20:.1f}%防弱势(-5)")
+    elif 0.0 <= bias_ma20 <= 8.0:
+        score += 4.0
+        notes.append(f"站稳MA20({bias_ma20:+.1f}%)(+4)")
+    elif bias_ma20 > 15.0:
+        score -= 3.0
+        notes.append(f"乖离MA20 +{bias_ma20:.1f}%防冲高回落(-3)")
+    else:
+        notes.append(f"距MA20 {bias_ma20:+.1f}%(0)")
+
+    score = round(max(-15.0, min(8.0, score)), 1)
+    return score, "；".join(notes)
+
+
 def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict) -> dict:
-    """盘后生成《下一交易日作战计划》（归属于当日收盘后，自动跨过所有周末与长假）"""
+    """盘后生成《下一交易日作战计划》（策略超额权重 + 轻量防接盘数值打分）"""
     day_file = TRACK_DIR / "site" / "days" / f"{day_str}.json"
     if not day_file.exists():
         return {"has_target": False, "signal_date": day_str, "reason": "当日选股数据包尚未生成"}
@@ -228,10 +284,14 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
         strat = run.get("strategy", "")
         track = run.get("track", "rules")
         w_info = strategy_weights.get(f"{strat}_{track}", {"excess": 0.0, "win_rate": 0.5})
-        if w_info["excess"] < -1.5:
+        # 明显跑输基准的策略直接过滤，避免低效策略凑数
+        if w_info["excess"] < -1.0:
             continue
 
         strat_label = STRATEGY_CN_MAP.get(strat, strat) + (" AI" if track == "ai" else "")
+        strat_weight = 1.0 + max(-0.4, min(1.2, w_info["excess"] * 0.25)) + (w_info["win_rate"] - 0.5) * 0.5
+        strat_weight = round(max(0.4, strat_weight), 2)
+
         for p in run.get("picks", []):
             code = str(p.get("code", ""))
             if not code or not is_valid_a_share(code):
@@ -248,12 +308,14 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
                     "ref_close": price,
                     "strategies": [],
                     "raw_scores": [],
+                    "weighted_hits": 0.0,
                     "bonus": 0.0,
                 }
             if strat_label not in pool[code]["strategies"]:
                 pool[code]["strategies"].append(strat_label)
+                pool[code]["weighted_hits"] += strat_weight
             pool[code]["raw_scores"].append(float(p.get("final_score") or 70.0))
-            pool[code]["bonus"] += max(0.0, w_info["excess"]) * 1.5
+            pool[code]["bonus"] += max(0.0, w_info["excess"]) * 2.0
 
     filtered_logs = []
     candidates = []
@@ -263,11 +325,21 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
             continue
         hit_count = len(item["strategies"])
         avg_score = sum(item["raw_scores"]) / len(item["raw_scores"])
-        composite_score = round(hit_count * 25.0 + avg_score + item["bonus"], 2)
+        base_score = round(item["weighted_hits"] * 24.0 + avg_score + item["bonus"], 2)
         item["hit_count"] = hit_count
         item["avg_score"] = round(avg_score, 1)
-        item["composite_score"] = composite_score
+        item["base_score"] = base_score
+        item["tech_score"] = 0.0
+        item["tech_note"] = ""
+        item["composite_score"] = base_score
         candidates.append(item)
+
+    candidates.sort(key=lambda x: (x["hit_count"], x["base_score"]), reverse=True)
+    for item in candidates[:6]:
+        t_score, t_note = calc_light_tech_score(item["code"], item["ref_close"])
+        item["tech_score"] = t_score
+        item["tech_note"] = t_note
+        item["composite_score"] = round(item["base_score"] + t_score, 2)
 
     candidates.sort(key=lambda x: (x["hit_count"], x["composite_score"]), reverse=True)
 
@@ -290,8 +362,8 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
     stop_loss_price = round(ref_p * 0.95, 2)
 
     reason_text = (
-        f"获【{' + '.join(top['strategies'])}】{top['hit_count']}策略共振（均分 {top['avg_score']}），"
-        f"所属赛道处于正超额区间，公告排雷通过。"
+        f"获【{' + '.join(top['strategies'])}】{top['hit_count']}策略共振（均分 {top['avg_score']}，综合分 {top['composite_score']}），"
+        f"风控修正 {top['tech_score']:+.1f} 分（{top['tech_note']}），公告排雷通过。"
     )
     if filtered_logs:
         reason_text += f"（已自动过滤：{filtered_logs[0]}）"
@@ -306,6 +378,8 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
         "hit_count": top["hit_count"],
         "strategies": top["strategies"],
         "avg_score": top["avg_score"],
+        "composite_score": top["composite_score"],
+        "tech_score": top["tech_score"],
         "buy_zone": [buy_min, buy_max],
         "take_profit_ref": take_profit_price,
         "stop_loss_ref": stop_loss_price,
@@ -509,6 +583,8 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
                         ledger["cash"] = round(avail - total_cost, 2)
                         unrealized_pnl = round(max_shares * close_p - total_cost, 2)
                         unrealized_pct = round(unrealized_pnl / total_cost * 100, 2)
+                        stop_p = round(open_p * 0.95, 2)
+                        tp_p = round(open_p * 1.08, 2)
                         ledger["position"] = {
                             "code": target_code,
                             "name": plan["name"],
@@ -519,8 +595,8 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
                             "shares": max_shares,
                             "total_cost": total_cost,
                             "hold_days": 0,
-                            "stop_loss_price": round(open_p * 0.95, 2),
-                            "take_profit_price": round(open_p * 1.08, 2),
+                            "stop_loss_price": stop_p,
+                            "take_profit_price": tp_p,
                             "unrealized_pnl": unrealized_pnl,
                             "unrealized_pct": unrealized_pct,
                             "buy_reason": plan["reason"],
@@ -530,6 +606,9 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
                         daily_logs.append(
                             f"🟢 【{prefix_tag}】{plan['name']}({target_code}) 开盘价 {open_p} 元买入 {max_shares} 股"
                             f"（含万五费 {fee} 元，共 {total_cost:.2f} 元），当日收盘 {close_p} 元。"
+                        )
+                        daily_logs.append(
+                            f"↳ 风控锚定：止盈警戒线 {tp_p} 元（+8%）/ 硬止损线 {stop_p} 元（-5%）/ 最迟第 5 个交易日收盘平仓。"
                         )
                         action_badge = "换仓买入" if sold_at_open else "开盘建仓"
         else:
