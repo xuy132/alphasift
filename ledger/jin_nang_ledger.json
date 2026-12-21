@@ -3,8 +3,8 @@
   "mode": "sandbox",
   "initial_capital": 100000.0,
   "cash": 280.45,
-  "total_assets": 113716.45,
-  "total_return_pct": 13.72,
+  "total_assets": 112796.45,
+  "total_return_pct": 12.8,
   "win_trades": 2,
   "loss_trades": 0,
   "position": {
@@ -13,46 +13,46 @@
     "industry": "饮料",
     "buy_date": "2026-12-18",
     "buy_price": 12.18,
-    "current_price": 12.33,
+    "current_price": 12.23,
     "shares": 9200,
     "total_cost": 112112.03,
-    "hold_days": 0,
+    "hold_days": 1,
     "stop_loss_price": 11.57,
     "take_profit_price": 13.15,
-    "unrealized_pnl": 1323.97,
-    "unrealized_pct": 1.18,
+    "unrealized_pnl": 403.97,
+    "unrealized_pct": 0.36,
     "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
     "pending_exit_reason": ""
   },
   "pending_plan": {
     "has_target": true,
-    "signal_date": "2026-12-18",
-    "code": "600312",
-    "name": "平高电气",
-    "industry": "输变电设备",
-    "ref_close": 24.18,
+    "signal_date": "2026-12-21",
+    "code": "601717",
+    "name": "中创智领",
+    "industry": "专用设备",
+    "ref_close": 15.65,
     "hit_count": 4,
     "strategies": [
-      "趋势质量",
-      "缩量回踩",
-      "趋势质量 AI",
-      "缩量回踩 AI"
+      "双低选股",
+      "超跌反转",
+      "双低选股 AI",
+      "超跌反转 AI"
     ],
-    "avg_score": 79.3,
-    "composite_score": 203.74,
-    "tech_score": 7.0,
+    "avg_score": 77.7,
+    "composite_score": 226.8,
+    "tech_score": 0.0,
     "buy_zone": [
-      23.45,
-      25.15
+      15.18,
+      16.28
     ],
-    "take_profit_ref": 26.11,
-    "stop_loss_ref": 22.97,
+    "take_profit_ref": 16.9,
+    "stop_loss_ref": 14.87,
     "max_hold_days": 5,
-    "reason": "获【趋势质量 + 缩量回踩 + 趋势质量 AI + 缩量回踩 AI】4策略共振（均分 79.3，综合分 203.74），风控修正 +7.0 分（5日涨-2.3%节奏稳(+3)；站稳MA20(+3.6%)(+4)），公告排雷通过。",
+    "reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 77.7，综合分 226.8），风控修正 +0.0 分（5日涨-7.6%(0)；距MA20 -1.9%(0)），公告排雷通过。",
     "backup": {
-      "code": "600256",
-      "name": "广汇能源",
-      "ref_close": 7.89
+      "code": "601939",
+      "name": "建设银行",
+      "ref_close": 11.41
     }
   },
   "settled_dates": [
@@ -65,7 +65,8 @@
     "2026-12-15",
     "2026-12-16",
     "2026-12-17",
-    "2026-12-18"
+    "2026-12-18",
+    "2026-12-21"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -503,6 +504,68 @@
           "ref_close": 7.89
         }
       }
+    },
+    "2026-12-21": {
+      "date": "2026-12-21",
+      "type": "settled",
+      "badge": "持仓 T+1",
+      "assets": 112796.45,
+      "day_pnl": -920.0,
+      "day_pct": -0.81,
+      "total_return_pct": 12.8,
+      "logs": [
+        "📊 【持仓观察 第1/5天】燕京啤酒(000729) 成本 12.18 → 现价 12.23，浮动盈亏 +403.97 元 (+0.36%)",
+        "━━━ 📌 2026-12-21 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 燕京啤酒(000729)（将进入第 2/5 个交易日）：止盈警戒线 13.15 元（+8%），硬止损线 11.57 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.23,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 1,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 403.97,
+        "unrealized_pct": 0.36,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-21",
+        "code": "601717",
+        "name": "中创智领",
+        "industry": "专用设备",
+        "ref_close": 15.65,
+        "hit_count": 4,
+        "strategies": [
+          "双低选股",
+          "超跌反转",
+          "双低选股 AI",
+          "超跌反转 AI"
+        ],
+        "avg_score": 77.7,
+        "composite_score": 226.8,
+        "tech_score": 0.0,
+        "buy_zone": [
+          15.18,
+          16.28
+        ],
+        "take_profit_ref": 16.9,
+        "stop_loss_ref": 14.87,
+        "max_hold_days": 5,
+        "reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 77.7，综合分 226.8），风控修正 +0.0 分（5日涨-7.6%(0)；距MA20 -1.9%(0)），公告排雷通过。",
+        "backup": {
+          "code": "601939",
+          "name": "建设银行",
+          "ref_close": 11.41
+        }
+      }
     }
   },
   "trades_history": [
@@ -595,7 +658,13 @@
       "assets": 113716.45,
       "return_pct": 13.72,
       "day_pct": 0.84
+    },
+    {
+      "date": "2026-12-21",
+      "assets": 112796.45,
+      "return_pct": 12.8,
+      "day_pct": -0.81
     }
   ],
-  "updated_at": "2026-12-21 12:58:13"
+  "updated_at": "2026-12-21 18:58:19"
 }
