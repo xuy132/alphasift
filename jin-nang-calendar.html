@@ -152,6 +152,20 @@
     background: rgba(34, 197, 94, 0.08);
     border-color: rgba(34, 197, 94, 0.28);
   }
+  /* 纯视觉：节假日 / 调休休市底色与角标（不覆盖已有战绩/计划） */
+  .jnc-cell.holiday-closed:not(.win):not(.loss):not(.plan) {
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.32);
+  }
+  .jnc-holiday-tag {
+    font-size: 10px;
+    color: #cbd5e1;
+    opacity: 0.85;
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   /* 仅电脑端（宽度 > 640px）：周六、周日极淡暖灰/蓝灰底色（适当提高辨识度） */
   @media (min-width: 641px) {
@@ -331,6 +345,35 @@
 
 <script>
 (function() {
+  // 2027 年法定节假日休市标签（纯视觉；2028 年按需替换）
+  const CN_HOLIDAY_2027 = {
+    "2027-01-01": "休市·元旦", "2027-01-02": "休市·元旦", "2027-01-03": "休市·元旦",
+    "2027-02-05": "休市·春节", "2027-02-06": "休市·春节", "2027-02-07": "休市·春节",
+    "2027-02-08": "休市·春节", "2027-02-09": "休市·春节", "2027-02-10": "休市·春节",
+    "2027-02-11": "休市·春节", "2027-02-12": "休市·春节", "2027-02-13": "休市·春节",
+    "2027-04-03": "休市·清明", "2027-04-04": "休市·清明", "2027-04-05": "休市·清明",
+    "2027-05-01": "休市·劳动", "2027-05-02": "休市·劳动", "2027-05-03": "休市·劳动",
+    "2027-05-04": "休市·劳动", "2027-05-05": "休市·劳动",
+    "2027-06-09": "休市·端午",
+    "2027-09-15": "休市·中秋",
+    "2027-10-01": "休市·国庆", "2027-10-02": "休市·国庆", "2027-10-03": "休市·国庆",
+    "2027-10-04": "休市·国庆", "2027-10-05": "休市·国庆", "2027-10-06": "休市·国庆",
+    "2027-10-07": "休市·国庆",
+  };
+  // 2027 年调休补班日（周末但 A 股休市，纯视觉）
+  const CN_MAKEUP_CLOSED_2027 = {
+    "2027-01-31": "休市·调休",
+    "2027-02-14": "休市·调休",
+    "2027-05-08": "休市·调休",
+    "2027-09-26": "休市·调休",
+    "2027-10-09": "休市·调休",
+  };
+  function getHolidayVisualLabel(dateStr, dow) {
+    if (CN_HOLIDAY_2027[dateStr]) return CN_HOLIDAY_2027[dateStr];
+    if (CN_MAKEUP_CLOSED_2027[dateStr]) return CN_MAKEUP_CLOSED_2027[dateStr];
+    return (dow === 0 || dow === 6) ? "休市·周末" : "";
+  }
+
   function bootJinNang(data) {
     if (!data) return;
     const isOfficial = data.mode === 'official';
@@ -377,10 +420,12 @@
     let curMonth = parseInt(anchorDate.slice(5, 7), 10) - 1;
 
     function openDayModal(dateStr, ev) {
-      document.getElementById('jnc-modal-title').textContent = `📖 ${dateStr} · ${ev ? ev.badge : '休市/无记录'}`;
+      const dow = new Date(`${dateStr}T00:00:00+08:00`).getDay();
+      const closedLabel = getHolidayVisualLabel(dateStr, dow);
+      document.getElementById('jnc-modal-title').textContent = `📖 ${dateStr} · ${ev ? ev.badge : (closedLabel || '休市/无记录')}`;
       const body = document.getElementById('jnc-modal-body');
       if (!ev) {
-        body.innerHTML = '<div class="jnc-log-item">该日期为非交易日或暂无模拟盘运行记录。</div>';
+        body.innerHTML = `<div class="jnc-log-item">${closedLabel ? `${closedLabel}，非交易日。` : '该日期为非交易日或暂无模拟盘运行记录。'}</div>`;
       } else {
         let html = `<div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">当日总资产：¥${Number(ev.assets).toLocaleString()} · 累计收益率：${ev.total_return_pct >= 0 ? '+' : ''}${ev.total_return_pct}%</div>`;
         html += (ev.logs || []).map(line => `<div class="jnc-log-item">${line}</div>`).join('');
@@ -431,7 +476,10 @@
             `;
           }
         } else {
-          cell.innerHTML = `<div class="jnc-cell-top"><span style="opacity:0.45;">${d}</span></div>`;
+          const closedLabel = getHolidayVisualLabel(dateStr, dow);
+          if (closedLabel) cell.classList.add('holiday-closed');
+          cell.innerHTML = `<div class="jnc-cell-top"><span style="opacity:0.45;">${d}</span></div>` +
+            (closedLabel ? `<div class="jnc-holiday-tag">${closedLabel}</div>` : '');
         }
         cell.onclick = () => openDayModal(dateStr, ev);
         grid.appendChild(cell);
