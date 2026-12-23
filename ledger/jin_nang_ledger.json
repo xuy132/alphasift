@@ -3,8 +3,8 @@
   "mode": "sandbox",
   "initial_capital": 100000.0,
   "cash": 280.45,
-  "total_assets": 115372.45,
-  "total_return_pct": 15.37,
+  "total_assets": 114728.45,
+  "total_return_pct": 14.73,
   "win_trades": 2,
   "loss_trades": 0,
   "position": {
@@ -13,46 +13,46 @@
     "industry": "饮料",
     "buy_date": "2026-12-18",
     "buy_price": 12.18,
-    "current_price": 12.51,
+    "current_price": 12.44,
     "shares": 9200,
     "total_cost": 112112.03,
-    "hold_days": 2,
+    "hold_days": 3,
     "stop_loss_price": 11.57,
     "take_profit_price": 13.15,
-    "unrealized_pnl": 2979.97,
-    "unrealized_pct": 2.66,
+    "unrealized_pnl": 2335.97,
+    "unrealized_pct": 2.08,
     "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
     "pending_exit_reason": ""
   },
   "pending_plan": {
     "has_target": true,
-    "signal_date": "2026-12-22",
-    "code": "002223",
-    "name": "鱼跃医疗",
-    "industry": "医疗器械",
-    "ref_close": 29.77,
+    "signal_date": "2026-12-23",
+    "code": "600256",
+    "name": "广汇能源",
+    "industry": "煤炭",
+    "ref_close": 8.35,
     "hit_count": 4,
     "strategies": [
-      "低波质量",
-      "缩量回踩",
-      "低波质量 AI",
-      "缩量回踩 AI"
+      "趋势质量",
+      "稳健价值",
+      "趋势质量 AI",
+      "稳健价值 AI"
     ],
-    "avg_score": 77.4,
-    "composite_score": 194.15,
-    "tech_score": 7.0,
+    "avg_score": 80.1,
+    "composite_score": 202.26,
+    "tech_score": -3.0,
     "buy_zone": [
-      28.88,
-      30.96
+      8.1,
+      8.68
     ],
-    "take_profit_ref": 32.15,
-    "stop_loss_ref": 28.28,
+    "take_profit_ref": 9.02,
+    "stop_loss_ref": 7.93,
     "max_hold_days": 5,
-    "reason": "获【低波质量 + 缩量回踩 + 低波质量 AI + 缩量回踩 AI】4策略共振（均分 77.4，综合分 194.15），风控修正 +7.0 分（5日涨-3.1%节奏稳(+3)；站稳MA20(+1.8%)(+4)），公告排雷通过。",
+    "reason": "获【趋势质量 + 稳健价值 + 趋势质量 AI + 稳健价值 AI】4策略共振（均分 80.1，综合分 202.26），风控修正 -3.0 分（5日涨+6.5%(0)；乖离MA20 +16.0%防冲高回落(-3)），公告排雷通过。",
     "backup": {
-      "code": "300017",
-      "name": "网宿科技",
-      "ref_close": 19.37
+      "code": "603565",
+      "name": "中谷物流",
+      "ref_close": 13.02
     }
   },
   "settled_dates": [
@@ -67,7 +67,8 @@
     "2026-12-17",
     "2026-12-18",
     "2026-12-21",
-    "2026-12-22"
+    "2026-12-22",
+    "2026-12-23"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -629,6 +630,68 @@
           "ref_close": 19.37
         }
       }
+    },
+    "2026-12-23": {
+      "date": "2026-12-23",
+      "type": "settled",
+      "badge": "持仓 T+3",
+      "assets": 114728.45,
+      "day_pnl": -644.0,
+      "day_pct": -0.56,
+      "total_return_pct": 14.73,
+      "logs": [
+        "📊 【持仓观察 第3/5天】燕京啤酒(000729) 成本 12.18 → 现价 12.44，浮动盈亏 +2335.97 元 (+2.08%)",
+        "━━━ 📌 2026-12-23 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 燕京啤酒(000729)（将进入第 4/5 个交易日）：止盈警戒线 13.15 元（+8%），硬止损线 11.57 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.44,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 3,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 2335.97,
+        "unrealized_pct": 2.08,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-23",
+        "code": "600256",
+        "name": "广汇能源",
+        "industry": "煤炭",
+        "ref_close": 8.35,
+        "hit_count": 4,
+        "strategies": [
+          "趋势质量",
+          "稳健价值",
+          "趋势质量 AI",
+          "稳健价值 AI"
+        ],
+        "avg_score": 80.1,
+        "composite_score": 202.26,
+        "tech_score": -3.0,
+        "buy_zone": [
+          8.1,
+          8.68
+        ],
+        "take_profit_ref": 9.02,
+        "stop_loss_ref": 7.93,
+        "max_hold_days": 5,
+        "reason": "获【趋势质量 + 稳健价值 + 趋势质量 AI + 稳健价值 AI】4策略共振（均分 80.1，综合分 202.26），风控修正 -3.0 分（5日涨+6.5%(0)；乖离MA20 +16.0%防冲高回落(-3)），公告排雷通过。",
+        "backup": {
+          "code": "603565",
+          "name": "中谷物流",
+          "ref_close": 13.02
+        }
+      }
     }
   },
   "trades_history": [
@@ -733,7 +796,13 @@
       "assets": 115372.45,
       "return_pct": 15.37,
       "day_pct": 2.28
+    },
+    {
+      "date": "2026-12-23",
+      "assets": 114728.45,
+      "return_pct": 14.73,
+      "day_pct": -0.56
     }
   ],
-  "updated_at": "2026-12-23 12:58:13"
+  "updated_at": "2026-12-23 18:58:20"
 }
