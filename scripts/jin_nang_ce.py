@@ -8,8 +8,9 @@
 3. 交易日判定：锚定上证指数(sh000001) + 深证成指(sz399001)真实日线K线日期（跨多年/节假日免手改）
 4. 收盘时间锁：仅在北京时间 >= 15:45（A股 15:30 盘后交易彻底清算落定后）才结算当日行情
 5. 明日计划归属：直接写入当日收盘后的日记底部，不再单独预占未来日期格，彻底免疫长假日期偏移
-6. 买卖与风控：次日开盘 [-3%, +4%] 安全窗买入 / 浮盈>=+8%或高开>=+5%止盈 / 浮亏<=-5%硬止损 / 满T+5收盘平仓
-7. 选股打分：策略 T+5 超额/胜率加权 + 轻量防接盘数值打分（近5日涨幅防追高 + 相对MA20位置防破位）
+6. 买卖与风控：次日开盘 [-3%, +4%] 安全窗买入 / 浮盈>=+8%或高开>=+5%止盈 / 浮亏<=-5%硬止损 / 满T+5收盘平仓；尾盘平仓资金顺延下一交易日建仓
+7. 选股打分：同策略族孪生去重 + 10日计划本冷却扣分 + 策略超额/胜率加权 + 防接盘硬门槛（宁缺毋滥、允许空仓）
+8. 年度归档：每次落盘旁路写入 ledger/archive/jin_nang_ledger_{year}.json，保留主账本兼容入口
 """
 
 import json
@@ -42,6 +43,22 @@ STRATEGY_CN_MAP = {
     "quality_value": "稳健价值",
     "shrink_pullback": "缩量回踩",
     "volume_breakout": "放量突破",
+}
+
+# 同质化策略族映射（rules 与 ai 孪生合并，避免同一套逻辑算两遍共振）
+STRATEGY_FAMILY_MAP = {
+    "均衡多因子": "multi_factor",
+    "蓝筹高股息": "dividend",
+    "蓝筹收益质量": "dividend",
+    "资金热度": "flow_heat",
+    "双低选股": "low_dual",
+    "全球低估值": "global_val",
+    "低波质量": "low_vol_q",
+    "趋势质量": "trend_q",
+    "超跌反转": "reversal",
+    "稳健价值": "quality_val",
+    "缩量回踩": "pullback",
+    "放量突破": "breakout",
 }
 
 
@@ -138,11 +155,27 @@ def get_trading_dates_from_track(confirmed_open: set) -> list:
     return raw_dates
 
 
+def write_yearly_snapshot(ledger: dict, year: str) -> None:
+    """旁路按年写入账本快照，避免单文件无限膨胀；失败不影响主账本。"""
+    if not year or not re.match(r"^\d{4}$", year):
+        return
+    try:
+        archive_dir = LEDGER_PATH.parent / "archive"
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        snap_path = archive_dir / f"jin_nang_ledger_{year}.json"
+        snap_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception as e:
+        print(f"[警告] 写入年度快照 {year} 失败: {e}")
+
+
 def load_or_init_ledger(latest_date: str) -> dict:
     if LEDGER_PATH.exists():
         ledger = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
         if latest_date >= OFFICIAL_START_DATE and ledger.get("mode") == "sandbox":
-            print(">>> 检测到已进入 2027 正式实盘期，清空沙盒记录并重置初始资金为 100,000.00 元！")
+            settled = ledger.get("settled_dates") or []
+            if settled:
+                write_yearly_snapshot(ledger, str(settled[-1])[:4])
+            print(">>> 检测到已进入 2027 正式实盘期，已归档沙盒快照并重置初始资金为 100,000.00 元！")
             return create_fresh_ledger(mode="official")
         # 清理旧版本遗留的未来日期 type=='plan' 预占格（统一收拢进当日盘后日记）
         cal = ledger.get("calendar_events", {})
@@ -213,6 +246,38 @@ def get_strategy_weights() -> dict:
     return weights
 
 
+def _load_plan_10d_fatigue(day_str: str) -> dict[str, float]:
+    """旁路读取 10 日计划本，返回 {code: 疲劳度扣分(<=0)}；缺失或异常静默降级。"""
+    plan_10d_path = LEDGER_PATH.parent / "jin_nang_plan_10d.json"
+    if not plan_10d_path.exists():
+        return {}
+    try:
+        data = json.loads(plan_10d_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+    penalties: dict[str, float] = {}
+    day_dt = datetime.strptime(day_str, "%Y-%m-%d")
+    for it in data.get("items", []):
+        code = str(it.get("code") or "").strip()
+        if not code:
+            continue
+        pen = 0.0
+        last_d = str(it.get("last_signal_date") or "").strip()
+        if last_d and last_d < day_str:
+            try:
+                gap = (day_dt - datetime.strptime(last_d, "%Y-%m-%d")).days
+                if 0 < gap <= 4:
+                    pen -= 4.0
+            except Exception:
+                pass
+        if int(it.get("hit_count_10d") or 1) >= 2:
+            pen -= 3.0
+        if pen < 0:
+            penalties[code] = max(-8.0, pen)
+    return penalties
+
+
 def calc_light_tech_score(code: str, ref_price: float) -> tuple[float, str]:
     """
     轻量防接盘数值打分（基于腾讯日线）：
@@ -269,7 +334,7 @@ def calc_light_tech_score(code: str, ref_price: float) -> tuple[float, str]:
 
 
 def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict) -> dict:
-    """盘后生成《下一交易日作战计划》（策略超额权重 + 轻量防接盘数值打分）"""
+    """盘后生成《下一交易日作战计划》（同策略族去重 + 10日冷却扣分 + 防接盘硬门槛）"""
     day_file = TRACK_DIR / "site" / "days" / f"{day_str}.json"
     if not day_file.exists():
         return {"has_target": False, "signal_date": day_str, "reason": "当日选股数据包尚未生成"}
@@ -284,11 +349,12 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
         strat = run.get("strategy", "")
         track = run.get("track", "rules")
         w_info = strategy_weights.get(f"{strat}_{track}", {"excess": 0.0, "win_rate": 0.5})
-        # 明显跑输基准的策略直接过滤，避免低效策略凑数
         if w_info["excess"] < -1.0:
             continue
 
-        strat_label = STRATEGY_CN_MAP.get(strat, strat) + (" AI" if track == "ai" else "")
+        base_cn = STRATEGY_CN_MAP.get(strat, strat)
+        family_key = STRATEGY_FAMILY_MAP.get(base_cn, base_cn)
+        strat_label = base_cn + (" AI" if track == "ai" else "")
         strat_weight = 1.0 + max(-0.4, min(1.2, w_info["excess"] * 0.25)) + (w_info["win_rate"] - 0.5) * 0.5
         strat_weight = round(max(0.4, strat_weight), 2)
 
@@ -307,26 +373,43 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
                     "industry": p.get("industry", ""),
                     "ref_close": price,
                     "strategies": [],
+                    "families": set(),
+                    "has_rules": False,
+                    "has_ai": False,
                     "raw_scores": [],
                     "weighted_hits": 0.0,
                     "bonus": 0.0,
                 }
-            if strat_label not in pool[code]["strategies"]:
-                pool[code]["strategies"].append(strat_label)
-                pool[code]["weighted_hits"] += strat_weight
-            pool[code]["raw_scores"].append(float(p.get("final_score") or 70.0))
-            pool[code]["bonus"] += max(0.0, w_info["excess"]) * 2.0
+            entry = pool[code]
+            if strat_label not in entry["strategies"]:
+                entry["strategies"].append(strat_label)
+            if track == "ai":
+                entry["has_ai"] = True
+            else:
+                entry["has_rules"] = True
 
+            is_new_family = family_key not in entry["families"]
+            entry["families"].add(family_key)
+            # 同策略族孪生合并：只计 1 个主权重，避免 rules + ai 算两遍共振
+            entry["weighted_hits"] += strat_weight if is_new_family else strat_weight * 0.25
+            entry["raw_scores"].append(float(p.get("final_score") or 70.0))
+            entry["bonus"] += max(0.0, w_info["excess"]) * (2.0 if is_new_family else 0.5)
+
+    fatigue_map = _load_plan_10d_fatigue(day_str)
     filtered_logs = []
     candidates = []
     for code, item in pool.items():
         if code in risk_codes:
             filtered_logs.append(f"剔除 {item['name']}({code})：命中公告排雷高风险")
             continue
-        hit_count = len(item["strategies"])
+        family_hit_count = len(item["families"])
         avg_score = sum(item["raw_scores"]) / len(item["raw_scores"])
-        base_score = round(item["weighted_hits"] * 24.0 + avg_score + item["bonus"], 2)
-        item["hit_count"] = hit_count
+        twin_synergy = 3.0 if (item["has_rules"] and item["has_ai"]) else 0.0
+        fatigue_pen = fatigue_map.get(code, 0.0)
+        base_score = round(item["weighted_hits"] * 24.0 + avg_score + item["bonus"] + twin_synergy + fatigue_pen, 2)
+        item["hit_count"] = family_hit_count
+        item["raw_hit_count"] = len(item["strategies"])
+        item["fatigue_penalty"] = fatigue_pen
         item["avg_score"] = round(avg_score, 1)
         item["base_score"] = base_score
         item["tech_score"] = 0.0
@@ -343,12 +426,16 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
 
     candidates.sort(key=lambda x: (x["hit_count"], x["composite_score"]), reverse=True)
 
-    qualified = [c for c in candidates if c["hit_count"] >= 2 and c["avg_score"] >= 75.0]
+    # 赢多亏少硬门槛：去重后 >=2 策略族共振 + 均分 >=75 + 防接盘下限 >= -6.0
+    qualified = [
+        c for c in candidates
+        if c["hit_count"] >= 2 and c["avg_score"] >= 75.0 and c["tech_score"] >= -6.0
+    ]
     if not qualified:
         return {
             "has_target": False,
             "signal_date": day_str,
-            "reason": "未出现满足【≥2策略共振 + 均分≥75 + 无公告雷 + 股价≤200元】的高确定性标的，下一交易日建议空仓观望。",
+            "reason": "未出现满足【去重≥2策略族 + 均分≥75 + 防接盘≥-6 + 无公告雷 + 股价≤200元】标的，下一交易日空仓观望。",
             "filtered_logs": filtered_logs[:5],
         }
 
@@ -362,8 +449,8 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
     stop_loss_price = round(ref_p * 0.95, 2)
 
     reason_text = (
-        f"获【{' + '.join(top['strategies'])}】{top['hit_count']}策略共振（均分 {top['avg_score']}，综合分 {top['composite_score']}），"
-        f"风控修正 {top['tech_score']:+.1f} 分（{top['tech_note']}），公告排雷通过。"
+        f"获【{' + '.join(top['strategies'])}】去重{top['hit_count']}族共振（均分 {top['avg_score']}，综合分 {top['composite_score']}，"
+        f"冷却扣分 {top['fatigue_penalty']:+.1f}），风控修正 {top['tech_score']:+.1f} 分（{top['tech_note']}），公告排雷通过。"
     )
     if filtered_logs:
         reason_text += f"（已自动过滤：{filtered_logs[0]}）"
@@ -376,6 +463,7 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
         "industry": top["industry"],
         "ref_close": ref_p,
         "hit_count": top["hit_count"],
+        "raw_hit_count": top["raw_hit_count"],
         "strategies": top["strategies"],
         "avg_score": top["avg_score"],
         "composite_score": top["composite_score"],
@@ -429,8 +517,9 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
     pos = ledger.get("position")
     plan = ledger.get("pending_plan")
 
-    # 1. 持仓卖出判定
+    # 1. 持仓卖出判定（区分开盘卖出与尾盘/T+5到期卖出，防同日串账）
     sold_at_open = False
+    sold_at_close_today = False
     if pos:
         code = pos["code"]
         klines = fetch_kline_tencent(code, days=20)
@@ -537,6 +626,7 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
                     f"净盈亏 {'+' if net_pnl>=0 else ''}{net_pnl:.2f} 元 ({'+' if pnl_pct>=0 else ''}{pnl_pct:.2f}%)。"
                 )
                 action_badge = "到期清仓"
+                sold_at_close_today = True
                 ledger["position"] = None
                 pos = None
             else:
@@ -554,8 +644,12 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
                 if action_badge == "空仓观望":
                     action_badge = f"持仓 T+{pos['hold_days']}"
 
-    # 2. 开盘执行上一交易日盘后留下的《作战计划》买入
-    if ledger["position"] is None and plan and plan.get("has_target") and plan.get("signal_date") < today:
+    # 2. 开盘执行上一交易日盘后留下的《作战计划》买入（尾盘到期平仓同日禁止开盘建仓）
+    if sold_at_close_today and plan and plan.get("has_target"):
+        daily_logs.append(
+            f"⏸️ 今日尾盘已平仓释放资金，按单仓时序顺延至下一交易日再执行 {plan['name']}({plan['code']}) 建仓。"
+        )
+    elif ledger["position"] is None and plan and plan.get("has_target") and plan.get("signal_date") < today:
         target_code = plan["code"]
         klines = fetch_kline_tencent(target_code, days=20)
         bar = klines.get(today)
@@ -684,6 +778,11 @@ def main():
     ledger["updated_at"] = get_bj_now().strftime("%Y-%m-%d %H:%M:%S")
     LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # 旁路按年归档快照（幂等覆盖当年度最新态，跨年后自然多出新文件）
+    snap_year = (ledger["settled_dates"][-1][:4] if ledger.get("settled_dates") else latest_date[:4])
+    write_yearly_snapshot(ledger, snap_year)
+
     print(f"《锦囊策》账本更新完成！当前总资产: ¥{ledger['total_assets']:,.2f} ({ledger['total_return_pct']:+.2f}%)")
 
 
