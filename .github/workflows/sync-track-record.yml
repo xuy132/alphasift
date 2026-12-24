@@ -56,16 +56,21 @@ jobs:
 
           python3 scripts/jin_nang_ce.py
 
-          # 将最新账本 JSON 同步一份到 track_src/data/ 供前端降级读取
+          # 将最新账本 JSON 与按年归档快照同步一份到 track_src/data/ 供前端降级/按年读取
           mkdir -p ../track_src/data
           cp ledger/jin_nang_ledger.json ../track_src/data/jin_nang_ledger.json
+          if [ -d ledger/archive ]; then
+            mkdir -p ../track_src/data/archive
+            cp -f ledger/archive/*.json ../track_src/data/archive/ 2>/dev/null || true
+          fi
 
-          # 将更新后的永久账本推送回 main 分支保存（防止下次 reset --hard 丢失）
+          # 将更新后的永久账本与年度归档推送回 main 分支保存（防止下次 reset --hard 丢失）
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain ledger/jin_nang_ledger.json)" ]; then
+          if [ -n "$(git status --porcelain ledger/jin_nang_ledger.json ledger/archive)" ]; then
             git add ledger/jin_nang_ledger.json
-            git commit -m "chore(ledger): 更新《锦囊策》10万模拟盘账本与明日锦囊"
+            [ -d ledger/archive ] && git add ledger/archive
+            git commit -m "chore(ledger): 更新《锦囊策》10万模拟盘账本、年度归档与明日锦囊"
             git pull --rebase origin main || true
             git push origin main
           fi
@@ -159,6 +164,7 @@ jobs:
 
           if [ -n "$(git status --porcelain)" ]; then
             git add index.html data/jin_nang_ledger.json
+            [ -d data/archive ] && git add data/archive
             git commit -m "chore: 同步 track-record、更新《锦囊策》10万作战日历与 K 线弹窗"
             git push origin track-record --force
           else
