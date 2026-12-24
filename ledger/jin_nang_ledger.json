@@ -3,8 +3,8 @@
   "mode": "sandbox",
   "initial_capital": 100000.0,
   "cash": 280.45,
-  "total_assets": 114728.45,
-  "total_return_pct": 14.73,
+  "total_assets": 114544.45,
+  "total_return_pct": 14.54,
   "win_trades": 2,
   "loss_trades": 0,
   "position": {
@@ -13,46 +13,46 @@
     "industry": "饮料",
     "buy_date": "2026-12-18",
     "buy_price": 12.18,
-    "current_price": 12.44,
+    "current_price": 12.42,
     "shares": 9200,
     "total_cost": 112112.03,
-    "hold_days": 3,
+    "hold_days": 4,
     "stop_loss_price": 11.57,
     "take_profit_price": 13.15,
-    "unrealized_pnl": 2335.97,
-    "unrealized_pct": 2.08,
+    "unrealized_pnl": 2151.97,
+    "unrealized_pct": 1.92,
     "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
     "pending_exit_reason": ""
   },
   "pending_plan": {
     "has_target": true,
-    "signal_date": "2026-12-23",
-    "code": "600256",
-    "name": "广汇能源",
-    "industry": "煤炭",
-    "ref_close": 8.35,
-    "hit_count": 4,
+    "signal_date": "2026-12-24",
+    "code": "600704",
+    "name": "物产中大",
+    "industry": "物流",
+    "ref_close": 5.33,
+    "hit_count": 2,
+    "raw_hit_count": 3,
     "strategies": [
-      "趋势质量",
-      "稳健价值",
-      "趋势质量 AI",
-      "稳健价值 AI"
+      "缩量回踩",
+      "双低选股 AI",
+      "缩量回踩 AI"
     ],
-    "avg_score": 80.1,
-    "composite_score": 202.26,
-    "tech_score": -3.0,
+    "avg_score": 83.0,
+    "composite_score": 167.0,
+    "tech_score": 7.0,
     "buy_zone": [
-      8.1,
-      8.68
+      5.17,
+      5.54
     ],
-    "take_profit_ref": 9.02,
-    "stop_loss_ref": 7.93,
+    "take_profit_ref": 5.76,
+    "stop_loss_ref": 5.06,
     "max_hold_days": 5,
-    "reason": "获【趋势质量 + 稳健价值 + 趋势质量 AI + 稳健价值 AI】4策略共振（均分 80.1，综合分 202.26），风控修正 -3.0 分（5日涨+6.5%(0)；乖离MA20 +16.0%防冲高回落(-3)），公告排雷通过。",
+    "reason": "获【缩量回踩 + 双低选股 AI + 缩量回踩 AI】去重2族共振（均分 83.0，综合分 167.0，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+3.9%节奏稳(+3)；站稳MA20(+4.6%)(+4)），公告排雷通过。",
     "backup": {
-      "code": "603565",
-      "name": "中谷物流",
-      "ref_close": 13.02
+      "code": "600256",
+      "name": "广汇能源",
+      "ref_close": 8.35
     }
   },
   "settled_dates": [
@@ -68,7 +68,8 @@
     "2026-12-18",
     "2026-12-21",
     "2026-12-22",
-    "2026-12-23"
+    "2026-12-23",
+    "2026-12-24"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -692,6 +693,68 @@
           "ref_close": 13.02
         }
       }
+    },
+    "2026-12-24": {
+      "date": "2026-12-24",
+      "type": "settled",
+      "badge": "持仓 T+4",
+      "assets": 114544.45,
+      "day_pnl": -184.0,
+      "day_pct": -0.16,
+      "total_return_pct": 14.54,
+      "logs": [
+        "📊 【持仓观察 第4/5天】燕京啤酒(000729) 成本 12.18 → 现价 12.42，浮动盈亏 +2151.97 元 (+1.92%)",
+        "━━━ 📌 2026-12-24 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🟡 【下一交易日到期预告】燕京啤酒(000729) 下一开市日将满 T+5 交易日，拟于 15:00 收盘价平仓。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.42,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 4,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 2151.97,
+        "unrealized_pct": 1.92,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-24",
+        "code": "600704",
+        "name": "物产中大",
+        "industry": "物流",
+        "ref_close": 5.33,
+        "hit_count": 2,
+        "raw_hit_count": 3,
+        "strategies": [
+          "缩量回踩",
+          "双低选股 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 83.0,
+        "composite_score": 167.0,
+        "tech_score": 7.0,
+        "buy_zone": [
+          5.17,
+          5.54
+        ],
+        "take_profit_ref": 5.76,
+        "stop_loss_ref": 5.06,
+        "max_hold_days": 5,
+        "reason": "获【缩量回踩 + 双低选股 AI + 缩量回踩 AI】去重2族共振（均分 83.0，综合分 167.0，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+3.9%节奏稳(+3)；站稳MA20(+4.6%)(+4)），公告排雷通过。",
+        "backup": {
+          "code": "600256",
+          "name": "广汇能源",
+          "ref_close": 8.35
+        }
+      }
     }
   },
   "trades_history": [
@@ -802,7 +865,13 @@
       "assets": 114728.45,
       "return_pct": 14.73,
       "day_pct": -0.56
+    },
+    {
+      "date": "2026-12-24",
+      "assets": 114544.45,
+      "return_pct": 14.54,
+      "day_pct": -0.16
     }
   ],
-  "updated_at": "2026-12-24 12:58:13"
+  "updated_at": "2026-12-24 18:58:17"
 }
