@@ -104,6 +104,11 @@
     font-size: 12px;
   }
   .jnc-btn:hover { background: rgba(255, 255, 255, 0.16); }
+  .jnc-btn.active {
+    background: rgba(96, 165, 250, 0.24);
+    border-color: rgba(96, 165, 250, 0.65);
+    color: #bfdbfe;
+  }
   /* PC端默认：7列（周日 ~ 周六） */
   .jnc-grid {
     display: grid;
@@ -165,6 +170,76 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* 10日滚动计划本（只读备选池） */
+  .jnc-plan10d {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .jnc-plan10d-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .jnc-plan10d-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f9fafb;
+    margin: 0;
+  }
+  .jnc-plan10d-meta {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+  .jnc-plan10d-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .jnc-plan10d-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .jnc-plan10d-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .jnc-plan10d-item.held {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.06);
+  }
+  .jnc-plan10d-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .jnc-badge-held {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.2);
+    color: #fcd34d;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+  }
+  .jnc-badge-hit {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(96, 165, 250, 0.16);
+    color: #93c5fd;
+    border: 1px solid rgba(96, 165, 250, 0.35);
   }
 
   /* 仅电脑端（宽度 > 640px）：周六、周日极淡暖灰/蓝灰底色（适当提高辨识度） */
@@ -246,6 +321,9 @@
       margin-top: 3px;
       text-align: center;
       width: 100%;
+    }
+    .jnc-plan10d-list {
+      grid-template-columns: 1fr;
     }
   }
   /* 日记/锦囊详情弹窗 */
@@ -330,6 +408,21 @@
     <div class="jnc-weekday jnc-weekend">周六</div>
   </div>
   <div id="jnc-days-grid" class="jnc-grid" style="margin-top:6px;"></div>
+
+  <section id="jnc-plan10d" class="jnc-plan10d" aria-label="10日滚动计划本">
+    <div class="jnc-plan10d-head">
+      <div>
+        <h3 class="jnc-plan10d-title">🗂️ 10日滚动计划本（只读备选池）</h3>
+        <div id="jnc-plan10d-meta" class="jnc-plan10d-meta">未加载或暂无计划本数据</div>
+      </div>
+      <div class="jnc-plan10d-filters">
+        <button class="jnc-btn active" data-filter="all" type="button">全部</button>
+        <button class="jnc-btn" data-filter="avail" type="button">可备选</button>
+        <button class="jnc-btn" data-filter="held" type="button">在持</button>
+      </div>
+    </div>
+    <div id="jnc-plan10d-list" class="jnc-plan10d-list"></div>
+  </section>
 </div>
 
 <!-- 每日《交易锦囊 / 实盘日记》弹窗 -->
@@ -372,6 +465,120 @@
     if (CN_HOLIDAY_2027[dateStr]) return CN_HOLIDAY_2027[dateStr];
     if (CN_MAKEUP_CLOSED_2027[dateStr]) return CN_MAKEUP_CLOSED_2027[dateStr];
     return (dow === 0 || dow === 6) ? "休市·周末" : "";
+  }
+
+  function escapeHtml(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtNum(v) {
+    if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "–";
+    return Number(v).toFixed(2);
+  }
+
+  function bootPlan10d(planData) {
+    const metaEl = document.getElementById("jnc-plan10d-meta");
+    const listEl = document.getElementById("jnc-plan10d-list");
+    if (!metaEl || !listEl) return;
+
+    const rawItems = Array.isArray(planData && planData.items) ? planData.items : [];
+    if (!planData || rawItems.length === 0) {
+      metaEl.textContent = "未检测到 10 日计划本数据（已安全降级，不影响主日历）";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    let currentFilter = "all";
+    const asOf = planData.as_of_date || "--";
+    const winDays = planData.window_days || 10;
+
+    function renderList() {
+      const filtered = rawItems.filter(it => {
+        const held = Boolean(it && it.is_held);
+        if (currentFilter === "held") return held;
+        if (currentFilter === "avail") return !held;
+        return true;
+      });
+      const heldCount = rawItems.filter(it => Boolean(it && it.is_held)).length;
+      metaEl.textContent = `锚点 ${escapeHtml(asOf)} · 窗口 ${escapeHtml(winDays)} 日 · 去重 ${rawItems.length} 只（在持 ${heldCount}）`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="jnc-log-item">当前筛选下无匹配标的</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(it => {
+        const held = Boolean(it.is_held);
+        const zone = Array.isArray(it.buy_zone) && it.buy_zone.length === 2
+          ? `${escapeHtml(it.buy_zone[0])} ~ ${escapeHtml(it.buy_zone[1])}`
+          : "–";
+        const hits = Array.isArray(it.hit_dates) && it.hit_dates.length
+          ? it.hit_dates.map(escapeHtml).join(", ")
+          : escapeHtml(it.last_signal_date || "--");
+        const backupText = (it.backup && it.backup.name)
+          ? `备选：${escapeHtml(it.backup.name)} (${escapeHtml(it.backup.code || "")})`
+          : "";
+
+        return `
+          <div class="jnc-plan10d-item${held ? " held" : ""}">
+            <div class="jnc-plan10d-top">
+              <strong>${escapeHtml(it.name || "")} (${escapeHtml(it.code || "")})</strong>
+              <div>
+                <span class="jnc-badge-hit">${escapeHtml(it.hit_count_10d || 1)}次</span>
+                ${held ? `<span class="jnc-badge-held">在持</span>` : ""}
+              </div>
+            </div>
+            <div style="color:#cbd5e1;">
+              参考价 <strong>${fmtNum(it.ref_close)}</strong> · 区间 <strong>${zone}</strong> · 综合分 <strong>${fmtNum(it.composite_score)}</strong>
+            </div>
+            <div style="color:#9ca3af;margin-top:2px;">
+              命中：${hits}${backupText ? ` · ${backupText}` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#jnc-plan10d .jnc-plan10d-filters .jnc-btn").forEach(btn => {
+      btn.onclick = () => {
+        currentFilter = btn.getAttribute("data-filter") || "all";
+        document.querySelectorAll("#jnc-plan10d .jnc-plan10d-filters .jnc-btn")
+          .forEach(b => b.classList.toggle("active", b === btn));
+        renderList();
+      };
+    });
+
+    renderList();
+  }
+
+  function loadPlan10d() {
+    if (window.__JIN_NANG_PLAN_10D__) {
+      bootPlan10d(window.__JIN_NANG_PLAN_10D__);
+      return;
+    }
+    const ts = Date.now();
+    const candidates = [
+      `./ledger/jin_nang_plan_10d.json?t=${ts}`,
+      `./data/jin_nang_plan_10d.json?t=${ts}`
+    ];
+    (async () => {
+      for (const url of candidates) {
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) continue;
+          const json = await resp.json();
+          if (json && Array.isArray(json.items)) {
+            bootPlan10d(json);
+            return;
+          }
+        } catch (_) {}
+      }
+      bootPlan10d(null);
+    })();
   }
 
   function bootJinNang(data) {
@@ -498,6 +705,8 @@
     };
     renderCalendar();
   }
+
+  loadPlan10d();
 
   if (window.__JIN_NANG_DATA__) {
     bootJinNang(window.__JIN_NANG_DATA__);
