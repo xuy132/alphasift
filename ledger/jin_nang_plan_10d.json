@@ -1,9 +1,32 @@
 {
   "title": "AlphaSift · 锦囊策 | 10交易日滚动计划本",
   "window_days": 10,
-  "as_of_date": "2026-12-24",
+  "as_of_date": "2026-12-25",
   "source_ledger": "ledger/jin_nang_ledger.json",
   "items": [
+    {
+      "code": "300124",
+      "name": "汇川技术",
+      "industry": "机器人",
+      "last_signal_date": "2026-12-25",
+      "hit_dates": [
+        "2026-12-25"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 59.69,
+      "avg_score": 78.4,
+      "composite_score": 143.94,
+      "buy_zone": [
+        57.9,
+        62.08
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "600570",
+        "name": "恒生电子",
+        "ref_close": 25.24
+      }
+    },
     {
       "code": "600704",
       "name": "物产中大",
@@ -136,7 +159,7 @@
         11.89,
         12.75
       ],
-      "is_held": true,
+      "is_held": false,
       "backup": {
         "code": "600415",
         "name": "小商品城",

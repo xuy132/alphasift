@@ -2,57 +2,40 @@
   "title": "AlphaSift · 锦囊策 | 10万实盘作战日历",
   "mode": "sandbox",
   "initial_capital": 100000.0,
-  "cash": 280.45,
-  "total_assets": 114544.45,
-  "total_return_pct": 14.54,
-  "win_trades": 2,
+  "cash": 115774.67,
+  "total_assets": 115774.67,
+  "total_return_pct": 15.77,
+  "win_trades": 3,
   "loss_trades": 0,
-  "position": {
-    "code": "000729",
-    "name": "燕京啤酒",
-    "industry": "饮料",
-    "buy_date": "2026-12-18",
-    "buy_price": 12.18,
-    "current_price": 12.42,
-    "shares": 9200,
-    "total_cost": 112112.03,
-    "hold_days": 4,
-    "stop_loss_price": 11.57,
-    "take_profit_price": 13.15,
-    "unrealized_pnl": 2151.97,
-    "unrealized_pct": 1.92,
-    "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
-    "pending_exit_reason": ""
-  },
+  "position": null,
   "pending_plan": {
     "has_target": true,
-    "signal_date": "2026-12-24",
-    "code": "600704",
-    "name": "物产中大",
-    "industry": "物流",
-    "ref_close": 5.33,
+    "signal_date": "2026-12-25",
+    "code": "300124",
+    "name": "汇川技术",
+    "industry": "机器人",
+    "ref_close": 59.69,
     "hit_count": 2,
-    "raw_hit_count": 3,
+    "raw_hit_count": 2,
     "strategies": [
-      "缩量回踩",
-      "双低选股 AI",
+      "低波质量 AI",
       "缩量回踩 AI"
     ],
-    "avg_score": 83.0,
-    "composite_score": 167.0,
+    "avg_score": 78.4,
+    "composite_score": 143.94,
     "tech_score": 7.0,
     "buy_zone": [
-      5.17,
-      5.54
+      57.9,
+      62.08
     ],
-    "take_profit_ref": 5.76,
-    "stop_loss_ref": 5.06,
+    "take_profit_ref": 64.47,
+    "stop_loss_ref": 56.71,
     "max_hold_days": 5,
-    "reason": "获【缩量回踩 + 双低选股 AI + 缩量回踩 AI】去重2族共振（均分 83.0，综合分 167.0，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+3.9%节奏稳(+3)；站稳MA20(+4.6%)(+4)），公告排雷通过。",
+    "reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
     "backup": {
-      "code": "600256",
-      "name": "广汇能源",
-      "ref_close": 8.35
+      "code": "600570",
+      "name": "恒生电子",
+      "ref_close": 25.24
     }
   },
   "settled_dates": [
@@ -69,7 +52,8 @@
     "2026-12-21",
     "2026-12-22",
     "2026-12-23",
-    "2026-12-24"
+    "2026-12-24",
+    "2026-12-25"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -755,9 +739,70 @@
           "ref_close": 8.35
         }
       }
+    },
+    "2026-12-25": {
+      "date": "2026-12-25",
+      "type": "settled",
+      "badge": "到期清仓",
+      "assets": 115774.67,
+      "day_pnl": 1230.22,
+      "day_pct": 1.07,
+      "total_return_pct": 15.77,
+      "logs": [
+        "🔴 【T+5到期清仓】燕京啤酒(000729) 收盘价 12.56 元平仓，净盈亏 +3382.19 元 (+3.02%)。",
+        "⏸️ 今日尾盘已平仓释放资金，按单仓时序顺延至下一交易日再执行 物产中大(600704) 建仓。",
+        "━━━ 📌 2026-12-25 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "📋 【下一交易日建仓计划】目标：汇川技术(300124) | 开盘安全窗：57.9 ~ 62.08 元（-3% ~ +4%） | 预设止盈锚：64.47 元 | 预设止损锚：56.71 元",
+        "💡 【选股依据】获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。"
+      ],
+      "position_snapshot": null,
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-25",
+        "code": "300124",
+        "name": "汇川技术",
+        "industry": "机器人",
+        "ref_close": 59.69,
+        "hit_count": 2,
+        "raw_hit_count": 2,
+        "strategies": [
+          "低波质量 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 78.4,
+        "composite_score": 143.94,
+        "tech_score": 7.0,
+        "buy_zone": [
+          57.9,
+          62.08
+        ],
+        "take_profit_ref": 64.47,
+        "stop_loss_ref": 56.71,
+        "max_hold_days": 5,
+        "reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
+        "backup": {
+          "code": "600570",
+          "name": "恒生电子",
+          "ref_close": 25.24
+        }
+      }
     }
   },
   "trades_history": [
+    {
+      "code": "000729",
+      "name": "燕京啤酒",
+      "buy_date": "2026-12-18",
+      "buy_price": 12.18,
+      "sell_date": "2026-12-25",
+      "sell_price": 12.56,
+      "shares": 9200,
+      "hold_days": 5,
+      "net_pnl": 3382.19,
+      "pnl_pct": 3.02,
+      "reason": "持有满 T+5 交易日收盘按规则平仓",
+      "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。"
+    },
     {
       "code": "600398",
       "name": "海澜之家",
@@ -871,7 +916,13 @@
       "assets": 114544.45,
       "return_pct": 14.54,
       "day_pct": -0.16
+    },
+    {
+      "date": "2026-12-25",
+      "assets": 115774.67,
+      "return_pct": 15.77,
+      "day_pct": 1.07
     }
   ],
-  "updated_at": "2026-12-25 06:58:14"
+  "updated_at": "2026-12-25 20:17:58"
 }
