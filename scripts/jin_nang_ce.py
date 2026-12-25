@@ -9,8 +9,8 @@
 4. 收盘时间锁：仅在北京时间 >= 15:45（A股 15:30 盘后交易彻底清算落定后）才结算当日行情
 5. 明日计划归属：直接写入当日收盘后的日记底部，不再单独预占未来日期格，彻底免疫长假日期偏移
 6. 买卖与风控：次日开盘 [-3%, +4%] 安全窗买入 / 浮盈>=+8%或高开>=+5%止盈 / 浮亏<=-5%硬止损 / 满T+5收盘平仓；尾盘平仓资金顺延下一交易日建仓
-7. 选股打分：同策略族孪生去重 + 10日计划本冷却扣分 + 策略超额/胜率加权 + 防接盘硬门槛（宁缺毋滥、允许空仓）
-8. 年度归档：每次落盘旁路写入 ledger/archive/jin_nang_ledger_{year}.json，保留主账本兼容入口
+7. 选股打分：同策略族孪生去重（剔除AI数据回退假协同） + 10日计划本冷却扣分 + 策略超额/胜率加权 + 防接盘硬门槛（宁缺毋滥、允许空仓）
+8. 情绪切片与年度归档：旁路写入 calendar_events[today].sentiment 供日历格极简定调与详情切片；每次落盘旁路写入 ledger/archive/jin_nang_ledger_{year}.json
 """
 
 import json
@@ -26,6 +26,7 @@ FEE_RATE = 0.0005          # 买卖双边万五
 MIN_FEE = 5.00             # 单边最低 5 元
 MAX_STOCK_PRICE = 200.00   # 股价上限
 OFFICIAL_START_DATE = "2027-01-01"
+ENABLE_BACKUP_ON_SKIP = False  # 默认关闭：主计划废单时保持原口径空仓；开启仅做同日 backup 验算
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 TRACK_DIR = BASE_DIR.parent / "track_src"
@@ -179,9 +180,11 @@ def load_or_init_ledger(latest_date: str) -> dict:
             return create_fresh_ledger(mode="official")
         # 清理旧版本遗留的未来日期 type=='plan' 预占格（统一收拢进当日盘后日记）
         cal = ledger.get("calendar_events", {})
-        for k in list(cal.keys()):
-            if cal[k].get("type") == "plan":
-                del cal[k]
+        if isinstance(cal, dict):
+            for k in list(cal.keys()):
+                ev = cal.get(k)
+                if isinstance(ev, dict) and ev.get("type") == "plan":
+                    del cal[k]
         return ledger
     mode = "official" if latest_date >= OFFICIAL_START_DATE else "sandbox"
     return create_fresh_ledger(mode=mode)
@@ -223,6 +226,107 @@ def extract_risk_codes() -> set:
     return risk_codes
 
 
+def _infer_regime(advance_pct: float | None, median_pct: float | None, limit_down: int | None) -> str:
+    if (advance_pct is not None and advance_pct < 20.0) or (limit_down is not None and limit_down >= 50):
+        return "冰点"
+    if median_pct is not None and median_pct <= -1.5:
+        return "退潮"
+    if median_pct is not None and median_pct >= 2.0:
+        return "回暖"
+    return "震荡"
+
+
+def extract_market_sentiment(day_str: str) -> dict | None:
+    """
+    从 track-record 提取当日 A 股盘面情绪切片，供日历小框框“极简定调”与详情“完整切片”使用。
+    缺失或解析失败时返回 None，不影响主账本。
+    """
+    sentiment = {
+        "date": day_str,
+        "regime": None,
+        "label": None,          # 框内极简定调（1词，如 冰点/退潮/震荡/回暖）
+        "tone": "neutral",      # cold | cool | neutral | warm
+        "advance_pct": None,
+        "median_pct": None,
+        "limit_up": None,
+        "limit_down": None,
+        "turnover_yi": None,
+    }
+
+    day_file = TRACK_DIR / "site" / "days" / f"{day_str}.json"
+    if day_file.exists():
+        try:
+            data = json.loads(day_file.read_text(encoding="utf-8"))
+            pan = data.get("panorama") or data.get("market_overview") or data.get("sentiment") or {}
+            if isinstance(pan, dict):
+                if pan.get("regime"):
+                    sentiment["regime"] = str(pan["regime"]).strip()
+                if pan.get("advance_pct") is not None:
+                    sentiment["advance_pct"] = round(float(pan["advance_pct"]), 2)
+                if pan.get("median_pct") is not None:
+                    sentiment["median_pct"] = round(float(pan["median_pct"]), 2)
+                if pan.get("limit_up") is not None:
+                    sentiment["limit_up"] = int(pan["limit_up"])
+                if pan.get("limit_down") is not None:
+                    sentiment["limit_down"] = int(pan["limit_down"])
+                if pan.get("turnover_yi") is not None:
+                    sentiment["turnover_yi"] = round(float(pan["turnover_yi"]), 1)
+        except Exception:
+            pass
+
+    report_file = TRACK_DIR / "site" / "report.json"
+    if report_file.exists() and (sentiment["regime"] is None or sentiment["median_pct"] is None):
+        try:
+            txt = report_file.read_text(encoding="utf-8", errors="ignore")
+            if f'"trade_date": "{day_str}"' in txt or day_str in txt:
+                if not sentiment["regime"]:
+                    m = re.search(r'盘面\s*[·•]\s*(冰点|退潮|震荡|回暖|狂热)', txt)
+                    if m:
+                        sentiment["regime"] = m.group(1)
+                if sentiment["advance_pct"] is None:
+                    m = re.search(r'上涨(?:个股)?占比[^0-9\-]*([\d.]+)%', txt)
+                    if m:
+                        sentiment["advance_pct"] = float(m.group(1))
+                if sentiment["median_pct"] is None:
+                    m = re.search(r'中位数(?:收益率)?[^0-9\-]*(-?[\d.]+)%', txt)
+                    if m:
+                        sentiment["median_pct"] = float(m.group(1))
+                if sentiment["limit_up"] is None or sentiment["limit_down"] is None:
+                    m = re.search(r'非ST涨停\s*/\s*跌停[^0-9]*(\d+)\s*/\s*(\d+)', txt)
+                    if m:
+                        sentiment["limit_up"] = int(m.group(1))
+                        sentiment["limit_down"] = int(m.group(2))
+                if sentiment["turnover_yi"] is None:
+                    m = re.search(r'成交额[^0-9]*([\d.]+)\s*亿元', txt)
+                    if m:
+                        sentiment["turnover_yi"] = round(float(m.group(1)), 1)
+        except Exception:
+            pass
+
+    if not sentiment["regime"]:
+        sentiment["regime"] = _infer_regime(
+            sentiment["advance_pct"], sentiment["median_pct"], sentiment["limit_down"]
+        )
+
+    regime = sentiment["regime"]
+    if regime in ("冰点",):
+        sentiment["label"] = "冰点"
+        sentiment["tone"] = "cold"
+    elif regime in ("退潮",):
+        sentiment["label"] = "退潮"
+        sentiment["tone"] = "cool"
+    elif regime in ("回暖", "狂热"):
+        sentiment["label"] = "回暖" if regime == "回暖" else "狂热"
+        sentiment["tone"] = "warm"
+    else:
+        sentiment["label"] = "震荡"
+        sentiment["tone"] = "neutral"
+
+    if all(sentiment[k] is None for k in ("advance_pct", "median_pct", "limit_up", "limit_down", "turnover_yi")):
+        return None
+    return sentiment
+
+
 def get_strategy_weights() -> dict:
     weights = {}
     summary_file = TRACK_DIR / "site" / "summary.json"
@@ -244,6 +348,13 @@ def get_strategy_weights() -> dict:
     except Exception as e:
         print(f"[警告] 读取 summary.json 策略权重失败: {e}")
     return weights
+
+
+def _is_ai_fallback_run(run: dict) -> bool:
+    if bool(run.get("fallback") or run.get("is_fallback") or run.get("degraded")):
+        return True
+    meta = str(run.get("track_note") or run.get("status") or run.get("source") or "").lower()
+    return any(k in meta for k in ("fallback", "回退", "降级", "cache"))
 
 
 def _load_plan_10d_fatigue(day_str: str) -> dict[str, float]:
@@ -334,7 +445,7 @@ def calc_light_tech_score(code: str, ref_price: float) -> tuple[float, str]:
 
 
 def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict) -> dict:
-    """盘后生成《下一交易日作战计划》（同策略族去重 + 10日冷却扣分 + 防接盘硬门槛）"""
+    """盘后生成《下一交易日作战计划》（同策略族去重 + AI回退去假协同 + 10日冷却扣分 + 防接盘硬门槛）"""
     day_file = TRACK_DIR / "site" / "days" / f"{day_str}.json"
     if not day_file.exists():
         return {"has_target": False, "signal_date": day_str, "reason": "当日选股数据包尚未生成"}
@@ -354,8 +465,12 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
 
         base_cn = STRATEGY_CN_MAP.get(strat, strat)
         family_key = STRATEGY_FAMILY_MAP.get(base_cn, base_cn)
-        strat_label = base_cn + (" AI" if track == "ai" else "")
-        strat_weight = 1.0 + max(-0.4, min(1.2, w_info["excess"] * 0.25)) + (w_info["win_rate"] - 0.5) * 0.5
+        is_ai_fallback = (track == "ai") and _is_ai_fallback_run(run)
+        suffix = " AI(回退)" if is_ai_fallback else (" AI" if track == "ai" else "")
+        strat_label = base_cn + suffix
+
+        effective_excess = w_info["excess"] * (0.6 if is_ai_fallback else 1.0)
+        strat_weight = 1.0 + max(-0.4, min(1.2, effective_excess * 0.25)) + (w_info["win_rate"] - 0.5) * 0.5
         strat_weight = round(max(0.4, strat_weight), 2)
 
         for p in run.get("picks", []):
@@ -375,7 +490,8 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
                     "strategies": [],
                     "families": set(),
                     "has_rules": False,
-                    "has_ai": False,
+                    "has_ai_live": False,
+                    "has_ai_fallback": False,
                     "raw_scores": [],
                     "weighted_hits": 0.0,
                     "bonus": 0.0,
@@ -384,7 +500,10 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
             if strat_label not in entry["strategies"]:
                 entry["strategies"].append(strat_label)
             if track == "ai":
-                entry["has_ai"] = True
+                if is_ai_fallback:
+                    entry["has_ai_fallback"] = True
+                else:
+                    entry["has_ai_live"] = True
             else:
                 entry["has_rules"] = True
 
@@ -393,7 +512,7 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
             # 同策略族孪生合并：只计 1 个主权重，避免 rules + ai 算两遍共振
             entry["weighted_hits"] += strat_weight if is_new_family else strat_weight * 0.25
             entry["raw_scores"].append(float(p.get("final_score") or 70.0))
-            entry["bonus"] += max(0.0, w_info["excess"]) * (2.0 if is_new_family else 0.5)
+            entry["bonus"] += max(0.0, effective_excess) * (2.0 if is_new_family else 0.5)
 
     fatigue_map = _load_plan_10d_fatigue(day_str)
     filtered_logs = []
@@ -404,7 +523,8 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
             continue
         family_hit_count = len(item["families"])
         avg_score = sum(item["raw_scores"]) / len(item["raw_scores"])
-        twin_synergy = 3.0 if (item["has_rules"] and item["has_ai"]) else 0.0
+        # 仅真实 AI 重排与规则同日共振才加 3.0 分，数据回退不计假协同
+        twin_synergy = 3.0 if (item["has_rules"] and item["has_ai_live"]) else 0.0
         fatigue_pen = fatigue_map.get(code, 0.0)
         base_score = round(item["weighted_hits"] * 24.0 + avg_score + item["bonus"] + twin_synergy + fatigue_pen, 2)
         item["hit_count"] = family_hit_count
@@ -448,8 +568,9 @@ def generate_next_day_plan(day_str: str, risk_codes: set, strategy_weights: dict
     take_profit_price = round(ref_p * 1.08, 2)
     stop_loss_price = round(ref_p * 0.95, 2)
 
+    fallback_note = "（含AI回退降权）" if (top["has_ai_fallback"] and not top["has_ai_live"]) else ""
     reason_text = (
-        f"获【{' + '.join(top['strategies'])}】去重{top['hit_count']}族共振（均分 {top['avg_score']}，综合分 {top['composite_score']}，"
+        f"获【{' + '.join(top['strategies'])}】去重{top['hit_count']}族共振{fallback_note}（均分 {top['avg_score']}，综合分 {top['composite_score']}，"
         f"冷却扣分 {top['fatigue_penalty']:+.1f}），风控修正 {top['tech_score']:+.1f} 分（{top['tech_note']}），公告排雷通过。"
     )
     if filtered_logs:
@@ -505,6 +626,73 @@ def append_post_market_plan_to_today(daily_logs: list, today: str, pos_now: dict
             daily_logs.append(f"💡 【选股依据】{next_plan['reason']}")
         else:
             daily_logs.append(f"💤 【下一交易日空仓计划】{next_plan.get('reason', '下一开市日建议空仓观望')}")
+
+
+def _try_buy_candidate(ledger: dict, today: str, code: str, name: str, industry: str, ref_c: float, reason: str, sold_at_open: bool, daily_logs: list) -> str | None:
+    klines = fetch_kline_tencent(code, days=20)
+    bar = klines.get(today)
+    if not bar:
+        daily_logs.append(f"⚠️ 未获取到计划标的 {name}({code}) 在 {today} 的行情（可能停牌），放弃买入。")
+        return None
+
+    open_p = bar["open"]
+    close_p = bar["close"]
+    open_chg = (open_p - ref_c) / ref_c * 100 if ref_c > 0 else 0.0
+    is_limit_up = (open_p == bar["high"] == bar["low"]) and (open_chg >= 9.5)
+
+    if is_limit_up:
+        daily_logs.append(f"🚫 【委托失败】{name}({code}) 今日一字涨停（开盘 {open_p}），无法成交，放弃买入。")
+        return None
+    if open_chg > 4.0:
+        daily_logs.append(f"🚫 【风控放弃】{name}({code}) 高开 +{open_chg:.2f}% 超出 +4% 安全窗，遵循不追高原则放弃。")
+        return None
+    if open_chg < -3.0:
+        daily_logs.append(f"🚫 【风控放弃】{name}({code}) 低开 {open_chg:.2f}% 跌破 -3% 安全窗，防范隔夜利空放弃。")
+        return None
+
+    avail = ledger["cash"]
+    max_shares = int((avail / (1.0 + FEE_RATE)) // (open_p * 100)) * 100
+    if max_shares < 100:
+        daily_logs.append(f"💤 【资金不足】可用资金 {avail:.2f} 元不足买入 1 手 {name}({code})（开盘 {open_p}），放弃建仓。")
+        return None
+
+    gross_cost = round(max_shares * open_p, 2)
+    fee = calc_fee(gross_cost)
+    total_cost = round(gross_cost + fee, 2)
+    if total_cost > avail:
+        return None
+
+    ledger["cash"] = round(avail - total_cost, 2)
+    unrealized_pnl = round(max_shares * close_p - total_cost, 2)
+    unrealized_pct = round(unrealized_pnl / total_cost * 100, 2)
+    stop_p = round(open_p * 0.95, 2)
+    tp_p = round(open_p * 1.08, 2)
+    ledger["position"] = {
+        "code": code,
+        "name": name,
+        "industry": industry,
+        "buy_date": today,
+        "buy_price": open_p,
+        "current_price": close_p,
+        "shares": max_shares,
+        "total_cost": total_cost,
+        "hold_days": 0,
+        "stop_loss_price": stop_p,
+        "take_profit_price": tp_p,
+        "unrealized_pnl": unrealized_pnl,
+        "unrealized_pct": unrealized_pct,
+        "buy_reason": reason,
+        "pending_exit_reason": "",
+    }
+    prefix_tag = "开盘换仓买入" if sold_at_open else "开盘建仓"
+    daily_logs.append(
+        f"🟢 【{prefix_tag}】{name}({code}) 开盘价 {open_p} 元买入 {max_shares} 股"
+        f"（含万五费 {fee} 元，共 {total_cost:.2f} 元），当日收盘 {close_p} 元。"
+    )
+    daily_logs.append(
+        f"↳ 风控锚定：止盈警戒线 {tp_p} 元（+8%）/ 硬止损线 {stop_p} 元（-5%）/ 最迟第 5 个交易日收盘平仓。"
+    )
+    return "换仓买入" if sold_at_open else "开盘建仓"
 
 
 def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_weights: dict):
@@ -650,63 +838,34 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
             f"⏸️ 今日尾盘已平仓释放资金，按单仓时序顺延至下一交易日再执行 {plan['name']}({plan['code']}) 建仓。"
         )
     elif ledger["position"] is None and plan and plan.get("has_target") and plan.get("signal_date") < today:
-        target_code = plan["code"]
-        klines = fetch_kline_tencent(target_code, days=20)
-        bar = klines.get(today)
-        if bar:
-            open_p = bar["open"]
-            close_p = bar["close"]
-            ref_c = plan["ref_close"]
-            open_chg = (open_p - ref_c) / ref_c * 100 if ref_c > 0 else 0.0
-            is_limit_up = (open_p == bar["high"] == bar["low"]) and (open_chg >= 9.5)
-
-            if is_limit_up:
-                daily_logs.append(f"🚫 【委托失败】{plan['name']}({target_code}) 今日一字涨停（开盘 {open_p}），无法成交，放弃买入。")
-            elif open_chg > 4.0:
-                daily_logs.append(f"🚫 【风控放弃】{plan['name']}({target_code}) 高开 +{open_chg:.2f}% 超出 +4% 安全窗，遵循不追高原则放弃。")
-            elif open_chg < -3.0:
-                daily_logs.append(f"🚫 【风控放弃】{plan['name']}({target_code}) 低开 {open_chg:.2f}% 跌破 -3% 安全窗，防范隔夜利空放弃。")
-            else:
-                avail = ledger["cash"]
-                max_shares = int((avail / (1.0 + FEE_RATE)) // (open_p * 100)) * 100
-                if max_shares >= 100:
-                    gross_cost = round(max_shares * open_p, 2)
-                    fee = calc_fee(gross_cost)
-                    total_cost = round(gross_cost + fee, 2)
-                    if total_cost <= avail:
-                        ledger["cash"] = round(avail - total_cost, 2)
-                        unrealized_pnl = round(max_shares * close_p - total_cost, 2)
-                        unrealized_pct = round(unrealized_pnl / total_cost * 100, 2)
-                        stop_p = round(open_p * 0.95, 2)
-                        tp_p = round(open_p * 1.08, 2)
-                        ledger["position"] = {
-                            "code": target_code,
-                            "name": plan["name"],
-                            "industry": plan.get("industry", ""),
-                            "buy_date": today,
-                            "buy_price": open_p,
-                            "current_price": close_p,
-                            "shares": max_shares,
-                            "total_cost": total_cost,
-                            "hold_days": 0,
-                            "stop_loss_price": stop_p,
-                            "take_profit_price": tp_p,
-                            "unrealized_pnl": unrealized_pnl,
-                            "unrealized_pct": unrealized_pct,
-                            "buy_reason": plan["reason"],
-                            "pending_exit_reason": "",
-                        }
-                        prefix_tag = "开盘换仓买入" if sold_at_open else "开盘建仓"
-                        daily_logs.append(
-                            f"🟢 【{prefix_tag}】{plan['name']}({target_code}) 开盘价 {open_p} 元买入 {max_shares} 股"
-                            f"（含万五费 {fee} 元，共 {total_cost:.2f} 元），当日收盘 {close_p} 元。"
-                        )
-                        daily_logs.append(
-                            f"↳ 风控锚定：止盈警戒线 {tp_p} 元（+8%）/ 硬止损线 {stop_p} 元（-5%）/ 最迟第 5 个交易日收盘平仓。"
-                        )
-                        action_badge = "换仓买入" if sold_at_open else "开盘建仓"
-        else:
-            daily_logs.append(f"⚠️ 未获取到计划标的 {plan['name']}({target_code}) 在 {today} 的行情（可能停牌），放弃买入。")
+        bought_badge = _try_buy_candidate(
+            ledger=ledger,
+            today=today,
+            code=plan["code"],
+            name=plan["name"],
+            industry=plan.get("industry", ""),
+            ref_c=float(plan["ref_close"]),
+            reason=plan["reason"],
+            sold_at_open=sold_at_open,
+            daily_logs=daily_logs,
+        )
+        if bought_badge:
+            action_badge = bought_badge
+        elif ENABLE_BACKUP_ON_SKIP and isinstance(plan.get("backup"), dict):
+            bk = plan["backup"]
+            bk_badge = _try_buy_candidate(
+                ledger=ledger,
+                today=today,
+                code=str(bk.get("code", "")),
+                name=str(bk.get("name", bk.get("code", ""))),
+                industry="",
+                ref_c=float(bk.get("ref_close") or 0.0),
+                reason=f"同日备选替补（主计划 {plan['name']}({plan['code']}) 废单）：{plan['reason']}",
+                sold_at_open=sold_at_open,
+                daily_logs=daily_logs,
+            )
+            if bk_badge:
+                action_badge = bk_badge
 
     # 3. 结算当日总资产与净值
     pos_now = ledger.get("position")
@@ -737,7 +896,8 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
     ledger["pending_plan"] = next_plan
     append_post_market_plan_to_today(daily_logs, today, pos_now, next_plan)
 
-    ledger["calendar_events"][today] = {
+    sentiment = extract_market_sentiment(today)
+    event_payload = {
         "date": today,
         "type": "settled",
         "badge": action_badge,
@@ -749,6 +909,10 @@ def settle_one_trading_day(ledger: dict, today: str, risk_codes: set, strategy_w
         "position_snapshot": pos_now,
         "plan_detail": next_plan,
     }
+    if sentiment is not None:
+        event_payload["sentiment"] = sentiment
+
+    ledger["calendar_events"][today] = event_payload
 
 
 def main():
