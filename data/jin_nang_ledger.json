@@ -1,0 +1,928 @@
+{
+  "title": "AlphaSift · 锦囊策 | 10万实盘作战日历",
+  "mode": "sandbox",
+  "initial_capital": 100000.0,
+  "cash": 115774.67,
+  "total_assets": 115774.67,
+  "total_return_pct": 15.77,
+  "win_trades": 3,
+  "loss_trades": 0,
+  "position": null,
+  "pending_plan": {
+    "has_target": true,
+    "signal_date": "2026-12-25",
+    "code": "300124",
+    "name": "汇川技术",
+    "industry": "机器人",
+    "ref_close": 59.69,
+    "hit_count": 2,
+    "raw_hit_count": 2,
+    "strategies": [
+      "低波质量 AI",
+      "缩量回踩 AI"
+    ],
+    "avg_score": 78.4,
+    "composite_score": 143.94,
+    "tech_score": 7.0,
+    "buy_zone": [
+      57.9,
+      62.08
+    ],
+    "take_profit_ref": 64.47,
+    "stop_loss_ref": 56.71,
+    "max_hold_days": 5,
+    "reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
+    "backup": {
+      "code": "600570",
+      "name": "恒生电子",
+      "ref_close": 25.24
+    }
+  },
+  "settled_dates": [
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25"
+  ],
+  "calendar_events": {
+    "2026-12-07": {
+      "date": "2026-12-07",
+      "type": "settled",
+      "badge": "空仓观望",
+      "assets": 100000.0,
+      "day_pnl": 0.0,
+      "day_pct": 0.0,
+      "total_return_pct": 0.0,
+      "logs": [
+        "💤 【空仓休息】空仓等待信号"
+      ],
+      "position_snapshot": null
+    },
+    "2026-12-08": {
+      "date": "2026-12-08",
+      "type": "settled",
+      "badge": "开盘建仓",
+      "assets": 102891.12,
+      "day_pnl": 2891.12,
+      "day_pct": 2.89,
+      "total_return_pct": 2.89,
+      "logs": [
+        "🟢 【开盘建仓】九安医疗(002432) 开盘价 48.88 元买入 2000 股（含万五费 48.88 元，共 97808.88 元），当日收盘 50.35 元。"
+      ],
+      "position_snapshot": {
+        "code": "002432",
+        "name": "九安医疗",
+        "industry": "医疗器械",
+        "buy_date": "2026-12-08",
+        "buy_price": 48.88,
+        "current_price": 50.01,
+        "shares": 2000,
+        "total_cost": 97808.88,
+        "hold_days": 3,
+        "stop_loss_price": 46.44,
+        "take_profit_price": 52.79,
+        "unrealized_pnl": 2211.12,
+        "unrealized_pct": 2.26,
+        "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-09": {
+      "date": "2026-12-09",
+      "type": "settled",
+      "badge": "持仓 T+1",
+      "assets": 100971.12,
+      "day_pnl": -1920.0,
+      "day_pct": -1.87,
+      "total_return_pct": 0.97,
+      "logs": [
+        "📊 【持仓观察 第1/5天】九安医疗(002432) 成本 48.88 → 现价 49.39，浮动盈亏 +971.12 元 (+0.99%)"
+      ],
+      "position_snapshot": {
+        "code": "002432",
+        "name": "九安医疗",
+        "industry": "医疗器械",
+        "buy_date": "2026-12-08",
+        "buy_price": 48.88,
+        "current_price": 50.01,
+        "shares": 2000,
+        "total_cost": 97808.88,
+        "hold_days": 3,
+        "stop_loss_price": 46.44,
+        "take_profit_price": 52.79,
+        "unrealized_pnl": 2211.12,
+        "unrealized_pct": 2.26,
+        "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-10": {
+      "date": "2026-12-10",
+      "type": "settled",
+      "badge": "持仓 T+2",
+      "assets": 102211.12,
+      "day_pnl": 1240.0,
+      "day_pct": 1.23,
+      "total_return_pct": 2.21,
+      "logs": [
+        "📊 【持仓观察 第2/5天】九安医疗(002432) 成本 48.88 → 现价 50.01，浮动盈亏 +2211.12 元 (+2.26%)"
+      ],
+      "position_snapshot": {
+        "code": "002432",
+        "name": "九安医疗",
+        "industry": "医疗器械",
+        "buy_date": "2026-12-08",
+        "buy_price": 48.88,
+        "current_price": 50.01,
+        "shares": 2000,
+        "total_cost": 97808.88,
+        "hold_days": 3,
+        "stop_loss_price": 46.44,
+        "take_profit_price": 52.79,
+        "unrealized_pnl": 2211.12,
+        "unrealized_pct": 2.26,
+        "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-11": {
+      "date": "2026-12-11",
+      "type": "settled",
+      "badge": "换仓买入",
+      "assets": 110180.53,
+      "day_pnl": 7969.41,
+      "day_pct": 7.8,
+      "total_return_pct": 10.18,
+      "logs": [
+        "🔴 【开盘清仓】九安医疗(002432) 以 54.86 元卖出 2000 股，净盈亏 +11856.26 元 (+12.12%)。原因：大幅高开 +9.70% 触发开盘止盈落袋",
+        "🟢 【开盘换仓买入】海澜之家(600398) 开盘价 6.88 元买入 16200 股（含万五费 55.73 元，共 111511.73 元），当日收盘 6.78 元。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 6.78,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 0,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": -1675.73,
+        "unrealized_pct": -1.5,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      }
+    },
+    "2026-12-14": {
+      "date": "2026-12-14",
+      "type": "settled",
+      "badge": "持仓 T+1",
+      "assets": 115688.53,
+      "day_pnl": 5508.0,
+      "day_pct": 5.0,
+      "total_return_pct": 15.69,
+      "logs": [
+        "📊 【持仓观察 第1/5天】海澜之家(600398) 成本 6.88 → 现价 7.12，浮动盈亏 +3832.27 元 (+3.44%)",
+        "━━━ 📌 2026-12-14 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 海澜之家(600398)（将进入第 2/5 个交易日）：止盈警戒线 7.43 元（+8%），硬止损线 6.54 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 7.12,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 1,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": 3832.27,
+        "unrealized_pct": 3.44,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-14",
+        "code": "002223",
+        "name": "鱼跃医疗",
+        "industry": "医疗器械",
+        "ref_close": 30.94,
+        "hit_count": 4,
+        "strategies": [
+          "低波质量",
+          "缩量回踩",
+          "低波质量 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 78.2,
+        "buy_zone": [
+          30.01,
+          32.18
+        ],
+        "take_profit_ref": 33.42,
+        "stop_loss_ref": 29.39,
+        "max_hold_days": 5,
+        "reason": "获【低波质量 + 缩量回踩 + 低波质量 AI + 缩量回踩 AI】4策略共振（均分 78.2），所属赛道处于正超额区间，公告排雷通过。",
+        "backup": {
+          "code": "601991",
+          "name": "大唐发电",
+          "ref_close": 4.85
+        }
+      }
+    },
+    "2026-12-15": {
+      "date": "2026-12-15",
+      "type": "settled",
+      "badge": "持仓 T+2",
+      "assets": 116498.53,
+      "day_pnl": 810.0,
+      "day_pct": 0.7,
+      "total_return_pct": 16.5,
+      "logs": [
+        "📊 【持仓观察 第2/5天】海澜之家(600398) 成本 6.88 → 现价 7.17，浮动盈亏 +4642.27 元 (+4.16%)",
+        "━━━ 📌 2026-12-15 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 海澜之家(600398)（将进入第 3/5 个交易日）：止盈警戒线 7.43 元（+8%），硬止损线 6.54 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 7.17,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 2,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": 4642.27,
+        "unrealized_pct": 4.16,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-15",
+        "code": "603345",
+        "name": "安井食品",
+        "industry": "食品",
+        "ref_close": 95.06,
+        "hit_count": 6,
+        "strategies": [
+          "均衡多因子",
+          "趋势质量",
+          "稳健价值",
+          "均衡多因子 AI",
+          "趋势质量 AI",
+          "稳健价值 AI"
+        ],
+        "avg_score": 77.1,
+        "buy_zone": [
+          92.21,
+          98.86
+        ],
+        "take_profit_ref": 102.66,
+        "stop_loss_ref": 90.31,
+        "max_hold_days": 5,
+        "reason": "获【均衡多因子 + 趋势质量 + 稳健价值 + 均衡多因子 AI + 趋势质量 AI + 稳健价值 AI】6策略共振（均分 77.1），所属赛道处于正超额区间，公告排雷通过。",
+        "backup": {
+          "code": "000999",
+          "name": "华润三九",
+          "ref_close": 27.72
+        }
+      }
+    },
+    "2026-12-16": {
+      "date": "2026-12-16",
+      "type": "settled",
+      "badge": "持仓 T+3",
+      "assets": 113906.53,
+      "day_pnl": -2592.0,
+      "day_pct": -2.22,
+      "total_return_pct": 13.91,
+      "logs": [
+        "📊 【持仓观察 第3/5天】海澜之家(600398) 成本 6.88 → 现价 7.01，浮动盈亏 +2050.27 元 (+1.84%)",
+        "━━━ 📌 2026-12-16 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 海澜之家(600398)（将进入第 4/5 个交易日）：止盈警戒线 7.43 元（+8%），硬止损线 6.54 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 7.01,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 3,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": 2050.27,
+        "unrealized_pct": 1.84,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-16",
+        "code": "600901",
+        "name": "江苏金租",
+        "industry": "非银行金融",
+        "ref_close": 8.01,
+        "hit_count": 4,
+        "strategies": [
+          "低波质量",
+          "稳健价值",
+          "低波质量 AI",
+          "稳健价值 AI"
+        ],
+        "avg_score": 85.2,
+        "buy_zone": [
+          7.77,
+          8.33
+        ],
+        "take_profit_ref": 8.65,
+        "stop_loss_ref": 7.61,
+        "max_hold_days": 5,
+        "reason": "获【低波质量 + 稳健价值 + 低波质量 AI + 稳健价值 AI】4策略共振（均分 85.2），所属赛道处于正超额区间，公告排雷通过。",
+        "backup": {
+          "code": "603345",
+          "name": "安井食品",
+          "ref_close": 92.63
+        }
+      }
+    },
+    "2026-12-17": {
+      "date": "2026-12-17",
+      "type": "settled",
+      "badge": "持仓 T+4",
+      "assets": 112772.53,
+      "day_pnl": -1134.0,
+      "day_pct": -1.0,
+      "total_return_pct": 12.77,
+      "logs": [
+        "📊 【持仓观察 第4/5天】海澜之家(600398) 成本 6.88 → 现价 6.94，浮动盈亏 +916.27 元 (+0.82%)",
+        "━━━ 📌 2026-12-17 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🟡 【下一交易日到期预告】海澜之家(600398) 下一开市日将满 T+5 交易日，拟于 15:00 收盘价平仓。"
+      ],
+      "position_snapshot": {
+        "code": "600398",
+        "name": "海澜之家",
+        "industry": "服装家纺",
+        "buy_date": "2026-12-11",
+        "buy_price": 6.88,
+        "current_price": 6.94,
+        "shares": 16200,
+        "total_cost": 111511.73,
+        "hold_days": 4,
+        "stop_loss_price": 6.54,
+        "take_profit_price": 7.43,
+        "unrealized_pnl": 916.27,
+        "unrealized_pct": 0.82,
+        "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-17",
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "ref_close": 12.26,
+        "hit_count": 4,
+        "strategies": [
+          "稳健价值",
+          "缩量回踩",
+          "稳健价值 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 79.2,
+        "buy_zone": [
+          11.89,
+          12.75
+        ],
+        "take_profit_ref": 13.24,
+        "stop_loss_ref": 11.65,
+        "max_hold_days": 5,
+        "reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "backup": {
+          "code": "600415",
+          "name": "小商品城",
+          "ref_close": 12.49
+        }
+      }
+    },
+    "2026-12-18": {
+      "date": "2026-12-18",
+      "type": "settled",
+      "badge": "开盘建仓",
+      "assets": 113716.45,
+      "day_pnl": 943.92,
+      "day_pct": 0.84,
+      "total_return_pct": 13.72,
+      "logs": [
+        "🔴 【T+5到期清仓】海澜之家(600398) 收盘价 6.92 元平仓，净盈亏 +536.22 元 (+0.48%)。",
+        "🟢 【开盘建仓】燕京啤酒(000729) 开盘价 12.18 元买入 9200 股（含万五费 56.03 元，共 112112.03 元），当日收盘 12.33 元。",
+        "↳ 风控锚定：止盈警戒线 13.15 元（+8%）/ 硬止损线 11.57 元（-5%）/ 最迟第 5 个交易日收盘平仓。",
+        "━━━ 📌 2026-12-18 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 燕京啤酒(000729)（将进入第 1/5 个交易日）：止盈警戒线 13.15 元（+8%），硬止损线 11.57 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.33,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 0,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 1323.97,
+        "unrealized_pct": 1.18,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-18",
+        "code": "600312",
+        "name": "平高电气",
+        "industry": "输变电设备",
+        "ref_close": 24.18,
+        "hit_count": 4,
+        "strategies": [
+          "趋势质量",
+          "缩量回踩",
+          "趋势质量 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 79.3,
+        "composite_score": 203.74,
+        "tech_score": 7.0,
+        "buy_zone": [
+          23.45,
+          25.15
+        ],
+        "take_profit_ref": 26.11,
+        "stop_loss_ref": 22.97,
+        "max_hold_days": 5,
+        "reason": "获【趋势质量 + 缩量回踩 + 趋势质量 AI + 缩量回踩 AI】4策略共振（均分 79.3，综合分 203.74），风控修正 +7.0 分（5日涨-2.3%节奏稳(+3)；站稳MA20(+3.6%)(+4)），公告排雷通过。",
+        "backup": {
+          "code": "600256",
+          "name": "广汇能源",
+          "ref_close": 7.89
+        }
+      }
+    },
+    "2026-12-21": {
+      "date": "2026-12-21",
+      "type": "settled",
+      "badge": "持仓 T+1",
+      "assets": 112796.45,
+      "day_pnl": -920.0,
+      "day_pct": -0.81,
+      "total_return_pct": 12.8,
+      "logs": [
+        "📊 【持仓观察 第1/5天】燕京啤酒(000729) 成本 12.18 → 现价 12.23，浮动盈亏 +403.97 元 (+0.36%)",
+        "━━━ 📌 2026-12-21 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 燕京啤酒(000729)（将进入第 2/5 个交易日）：止盈警戒线 13.15 元（+8%），硬止损线 11.57 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.23,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 1,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 403.97,
+        "unrealized_pct": 0.36,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-21",
+        "code": "601717",
+        "name": "中创智领",
+        "industry": "专用设备",
+        "ref_close": 15.65,
+        "hit_count": 4,
+        "strategies": [
+          "双低选股",
+          "超跌反转",
+          "双低选股 AI",
+          "超跌反转 AI"
+        ],
+        "avg_score": 77.7,
+        "composite_score": 226.8,
+        "tech_score": 0.0,
+        "buy_zone": [
+          15.18,
+          16.28
+        ],
+        "take_profit_ref": 16.9,
+        "stop_loss_ref": 14.87,
+        "max_hold_days": 5,
+        "reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 77.7，综合分 226.8），风控修正 +0.0 分（5日涨-7.6%(0)；距MA20 -1.9%(0)），公告排雷通过。",
+        "backup": {
+          "code": "601939",
+          "name": "建设银行",
+          "ref_close": 11.41
+        }
+      }
+    },
+    "2026-12-22": {
+      "date": "2026-12-22",
+      "type": "settled",
+      "badge": "持仓 T+2",
+      "assets": 115372.45,
+      "day_pnl": 2576.0,
+      "day_pct": 2.28,
+      "total_return_pct": 15.37,
+      "logs": [
+        "📊 【持仓观察 第2/5天】燕京啤酒(000729) 成本 12.18 → 现价 12.51，浮动盈亏 +2979.97 元 (+2.66%)",
+        "━━━ 📌 2026-12-22 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 燕京啤酒(000729)（将进入第 3/5 个交易日）：止盈警戒线 13.15 元（+8%），硬止损线 11.57 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.51,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 2,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 2979.97,
+        "unrealized_pct": 2.66,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-22",
+        "code": "002223",
+        "name": "鱼跃医疗",
+        "industry": "医疗器械",
+        "ref_close": 29.77,
+        "hit_count": 4,
+        "strategies": [
+          "低波质量",
+          "缩量回踩",
+          "低波质量 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 77.4,
+        "composite_score": 194.15,
+        "tech_score": 7.0,
+        "buy_zone": [
+          28.88,
+          30.96
+        ],
+        "take_profit_ref": 32.15,
+        "stop_loss_ref": 28.28,
+        "max_hold_days": 5,
+        "reason": "获【低波质量 + 缩量回踩 + 低波质量 AI + 缩量回踩 AI】4策略共振（均分 77.4，综合分 194.15），风控修正 +7.0 分（5日涨-3.1%节奏稳(+3)；站稳MA20(+1.8%)(+4)），公告排雷通过。",
+        "backup": {
+          "code": "300017",
+          "name": "网宿科技",
+          "ref_close": 19.37
+        }
+      }
+    },
+    "2026-12-23": {
+      "date": "2026-12-23",
+      "type": "settled",
+      "badge": "持仓 T+3",
+      "assets": 114728.45,
+      "day_pnl": -644.0,
+      "day_pct": -0.56,
+      "total_return_pct": 14.73,
+      "logs": [
+        "📊 【持仓观察 第3/5天】燕京啤酒(000729) 成本 12.18 → 现价 12.44，浮动盈亏 +2335.97 元 (+2.08%)",
+        "━━━ 📌 2026-12-23 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 燕京啤酒(000729)（将进入第 4/5 个交易日）：止盈警戒线 13.15 元（+8%），硬止损线 11.57 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.44,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 3,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 2335.97,
+        "unrealized_pct": 2.08,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-23",
+        "code": "600256",
+        "name": "广汇能源",
+        "industry": "煤炭",
+        "ref_close": 8.35,
+        "hit_count": 4,
+        "strategies": [
+          "趋势质量",
+          "稳健价值",
+          "趋势质量 AI",
+          "稳健价值 AI"
+        ],
+        "avg_score": 80.1,
+        "composite_score": 202.26,
+        "tech_score": -3.0,
+        "buy_zone": [
+          8.1,
+          8.68
+        ],
+        "take_profit_ref": 9.02,
+        "stop_loss_ref": 7.93,
+        "max_hold_days": 5,
+        "reason": "获【趋势质量 + 稳健价值 + 趋势质量 AI + 稳健价值 AI】4策略共振（均分 80.1，综合分 202.26），风控修正 -3.0 分（5日涨+6.5%(0)；乖离MA20 +16.0%防冲高回落(-3)），公告排雷通过。",
+        "backup": {
+          "code": "603565",
+          "name": "中谷物流",
+          "ref_close": 13.02
+        }
+      }
+    },
+    "2026-12-24": {
+      "date": "2026-12-24",
+      "type": "settled",
+      "badge": "持仓 T+4",
+      "assets": 114544.45,
+      "day_pnl": -184.0,
+      "day_pct": -0.16,
+      "total_return_pct": 14.54,
+      "logs": [
+        "📊 【持仓观察 第4/5天】燕京啤酒(000729) 成本 12.18 → 现价 12.42，浮动盈亏 +2151.97 元 (+1.92%)",
+        "━━━ 📌 2026-12-24 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🟡 【下一交易日到期预告】燕京啤酒(000729) 下一开市日将满 T+5 交易日，拟于 15:00 收盘价平仓。"
+      ],
+      "position_snapshot": {
+        "code": "000729",
+        "name": "燕京啤酒",
+        "industry": "饮料",
+        "buy_date": "2026-12-18",
+        "buy_price": 12.18,
+        "current_price": 12.42,
+        "shares": 9200,
+        "total_cost": 112112.03,
+        "hold_days": 4,
+        "stop_loss_price": 11.57,
+        "take_profit_price": 13.15,
+        "unrealized_pnl": 2151.97,
+        "unrealized_pct": 1.92,
+        "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-24",
+        "code": "600704",
+        "name": "物产中大",
+        "industry": "物流",
+        "ref_close": 5.33,
+        "hit_count": 2,
+        "raw_hit_count": 3,
+        "strategies": [
+          "缩量回踩",
+          "双低选股 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 83.0,
+        "composite_score": 167.0,
+        "tech_score": 7.0,
+        "buy_zone": [
+          5.17,
+          5.54
+        ],
+        "take_profit_ref": 5.76,
+        "stop_loss_ref": 5.06,
+        "max_hold_days": 5,
+        "reason": "获【缩量回踩 + 双低选股 AI + 缩量回踩 AI】去重2族共振（均分 83.0，综合分 167.0，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+3.9%节奏稳(+3)；站稳MA20(+4.6%)(+4)），公告排雷通过。",
+        "backup": {
+          "code": "600256",
+          "name": "广汇能源",
+          "ref_close": 8.35
+        }
+      }
+    },
+    "2026-12-25": {
+      "date": "2026-12-25",
+      "type": "settled",
+      "badge": "到期清仓",
+      "assets": 115774.67,
+      "day_pnl": 1230.22,
+      "day_pct": 1.07,
+      "total_return_pct": 15.77,
+      "logs": [
+        "🔴 【T+5到期清仓】燕京啤酒(000729) 收盘价 12.56 元平仓，净盈亏 +3382.19 元 (+3.02%)。",
+        "⏸️ 今日尾盘已平仓释放资金，按单仓时序顺延至下一交易日再执行 物产中大(600704) 建仓。",
+        "━━━ 📌 2026-12-25 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "📋 【下一交易日建仓计划】目标：汇川技术(300124) | 开盘安全窗：57.9 ~ 62.08 元（-3% ~ +4%） | 预设止盈锚：64.47 元 | 预设止损锚：56.71 元",
+        "💡 【选股依据】获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。"
+      ],
+      "position_snapshot": null,
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-25",
+        "code": "300124",
+        "name": "汇川技术",
+        "industry": "机器人",
+        "ref_close": 59.69,
+        "hit_count": 2,
+        "raw_hit_count": 2,
+        "strategies": [
+          "低波质量 AI",
+          "缩量回踩 AI"
+        ],
+        "avg_score": 78.4,
+        "composite_score": 143.94,
+        "tech_score": 7.0,
+        "buy_zone": [
+          57.9,
+          62.08
+        ],
+        "take_profit_ref": 64.47,
+        "stop_loss_ref": 56.71,
+        "max_hold_days": 5,
+        "reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
+        "backup": {
+          "code": "600570",
+          "name": "恒生电子",
+          "ref_close": 25.24
+        }
+      }
+    }
+  },
+  "trades_history": [
+    {
+      "code": "000729",
+      "name": "燕京啤酒",
+      "buy_date": "2026-12-18",
+      "buy_price": 12.18,
+      "sell_date": "2026-12-25",
+      "sell_price": 12.56,
+      "shares": 9200,
+      "hold_days": 5,
+      "net_pnl": 3382.19,
+      "pnl_pct": 3.02,
+      "reason": "持有满 T+5 交易日收盘按规则平仓",
+      "buy_reason": "获【稳健价值 + 缩量回踩 + 稳健价值 AI + 缩量回踩 AI】4策略共振（均分 79.2），所属赛道处于正超额区间，公告排雷通过。"
+    },
+    {
+      "code": "600398",
+      "name": "海澜之家",
+      "buy_date": "2026-12-11",
+      "buy_price": 6.88,
+      "sell_date": "2026-12-18",
+      "sell_price": 6.92,
+      "shares": 16200,
+      "hold_days": 5,
+      "net_pnl": 536.22,
+      "pnl_pct": 0.48,
+      "reason": "持有满 T+5 交易日收盘按规则平仓",
+      "buy_reason": "获【低波质量 + 稳健价值 + 均衡多因子 AI + 低波质量 AI + 稳健价值 AI】5策略共振（均分 77.4），所属赛道处于正超额区间，公告排雷通过。"
+    },
+    {
+      "code": "002432",
+      "name": "九安医疗",
+      "buy_date": "2026-12-08",
+      "buy_price": 48.88,
+      "sell_date": "2026-12-11",
+      "sell_price": 54.86,
+      "shares": 2000,
+      "hold_days": 3,
+      "net_pnl": 11856.26,
+      "pnl_pct": 12.12,
+      "reason": "大幅高开 +9.70% 触发开盘止盈落袋",
+      "buy_reason": "获【双低选股 + 超跌反转 + 双低选股 AI + 超跌反转 AI】4策略共振（均分 81.6），所属赛道处于正超额区间，公告排雷通过。"
+    }
+  ],
+  "equity_curve": [
+    {
+      "date": "2026-12-07",
+      "assets": 100000.0,
+      "return_pct": 0.0,
+      "day_pct": 0.0
+    },
+    {
+      "date": "2026-12-08",
+      "assets": 102891.12,
+      "return_pct": 2.89,
+      "day_pct": 2.89
+    },
+    {
+      "date": "2026-12-09",
+      "assets": 100971.12,
+      "return_pct": 0.97,
+      "day_pct": -1.87
+    },
+    {
+      "date": "2026-12-10",
+      "assets": 102211.12,
+      "return_pct": 2.21,
+      "day_pct": 1.23
+    },
+    {
+      "date": "2026-12-11",
+      "assets": 110180.53,
+      "return_pct": 10.18,
+      "day_pct": 7.8
+    },
+    {
+      "date": "2026-12-14",
+      "assets": 115688.53,
+      "return_pct": 15.69,
+      "day_pct": 5.0
+    },
+    {
+      "date": "2026-12-15",
+      "assets": 116498.53,
+      "return_pct": 16.5,
+      "day_pct": 0.7
+    },
+    {
+      "date": "2026-12-16",
+      "assets": 113906.53,
+      "return_pct": 13.91,
+      "day_pct": -2.22
+    },
+    {
+      "date": "2026-12-17",
+      "assets": 112772.53,
+      "return_pct": 12.77,
+      "day_pct": -1.0
+    },
+    {
+      "date": "2026-12-18",
+      "assets": 113716.45,
+      "return_pct": 13.72,
+      "day_pct": 0.84
+    },
+    {
+      "date": "2026-12-21",
+      "assets": 112796.45,
+      "return_pct": 12.8,
+      "day_pct": -0.81
+    },
+    {
+      "date": "2026-12-22",
+      "assets": 115372.45,
+      "return_pct": 15.37,
+      "day_pct": 2.28
+    },
+    {
+      "date": "2026-12-23",
+      "assets": 114728.45,
+      "return_pct": 14.73,
+      "day_pct": -0.56
+    },
+    {
+      "date": "2026-12-24",
+      "assets": 114544.45,
+      "return_pct": 14.54,
+      "day_pct": -0.16
+    },
+    {
+      "date": "2026-12-25",
+      "assets": 115774.67,
+      "return_pct": 15.77,
+      "day_pct": 1.07
+    }
+  ],
+  "updated_at": "2026-12-25 20:29:05"
+}

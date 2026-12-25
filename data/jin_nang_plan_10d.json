@@ -1,0 +1,216 @@
+{
+  "title": "AlphaSift · 锦囊策 | 10交易日滚动计划本",
+  "window_days": 10,
+  "as_of_date": "2026-12-25",
+  "source_ledger": "ledger/jin_nang_ledger.json",
+  "items": [
+    {
+      "code": "300124",
+      "name": "汇川技术",
+      "industry": "机器人",
+      "last_signal_date": "2026-12-25",
+      "hit_dates": [
+        "2026-12-25"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 59.69,
+      "avg_score": 78.4,
+      "composite_score": 143.94,
+      "buy_zone": [
+        57.9,
+        62.08
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "600570",
+        "name": "恒生电子",
+        "ref_close": 25.24
+      }
+    },
+    {
+      "code": "600704",
+      "name": "物产中大",
+      "industry": "物流",
+      "last_signal_date": "2026-12-24",
+      "hit_dates": [
+        "2026-12-24"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 5.33,
+      "avg_score": 83.0,
+      "composite_score": 167.0,
+      "buy_zone": [
+        5.17,
+        5.54
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "600256",
+        "name": "广汇能源",
+        "ref_close": 8.35
+      }
+    },
+    {
+      "code": "600256",
+      "name": "广汇能源",
+      "industry": "煤炭",
+      "last_signal_date": "2026-12-23",
+      "hit_dates": [
+        "2026-12-23"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 8.35,
+      "avg_score": 80.1,
+      "composite_score": 202.26,
+      "buy_zone": [
+        8.1,
+        8.68
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "603565",
+        "name": "中谷物流",
+        "ref_close": 13.02
+      }
+    },
+    {
+      "code": "002223",
+      "name": "鱼跃医疗",
+      "industry": "医疗器械",
+      "last_signal_date": "2026-12-22",
+      "hit_dates": [
+        "2026-12-14",
+        "2026-12-22"
+      ],
+      "hit_count_10d": 2,
+      "ref_close": 29.77,
+      "avg_score": 77.4,
+      "composite_score": 194.15,
+      "buy_zone": [
+        28.88,
+        30.96
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "300017",
+        "name": "网宿科技",
+        "ref_close": 19.37
+      }
+    },
+    {
+      "code": "601717",
+      "name": "中创智领",
+      "industry": "专用设备",
+      "last_signal_date": "2026-12-21",
+      "hit_dates": [
+        "2026-12-21"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 15.65,
+      "avg_score": 77.7,
+      "composite_score": 226.8,
+      "buy_zone": [
+        15.18,
+        16.28
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "601939",
+        "name": "建设银行",
+        "ref_close": 11.41
+      }
+    },
+    {
+      "code": "600312",
+      "name": "平高电气",
+      "industry": "输变电设备",
+      "last_signal_date": "2026-12-18",
+      "hit_dates": [
+        "2026-12-18"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 24.18,
+      "avg_score": 79.3,
+      "composite_score": 203.74,
+      "buy_zone": [
+        23.45,
+        25.15
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "600256",
+        "name": "广汇能源",
+        "ref_close": 7.89
+      }
+    },
+    {
+      "code": "000729",
+      "name": "燕京啤酒",
+      "industry": "饮料",
+      "last_signal_date": "2026-12-17",
+      "hit_dates": [
+        "2026-12-17"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 12.26,
+      "avg_score": 79.2,
+      "composite_score": null,
+      "buy_zone": [
+        11.89,
+        12.75
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "600415",
+        "name": "小商品城",
+        "ref_close": 12.49
+      }
+    },
+    {
+      "code": "600901",
+      "name": "江苏金租",
+      "industry": "非银行金融",
+      "last_signal_date": "2026-12-16",
+      "hit_dates": [
+        "2026-12-16"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 8.01,
+      "avg_score": 85.2,
+      "composite_score": null,
+      "buy_zone": [
+        7.77,
+        8.33
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "603345",
+        "name": "安井食品",
+        "ref_close": 92.63
+      }
+    },
+    {
+      "code": "603345",
+      "name": "安井食品",
+      "industry": "食品",
+      "last_signal_date": "2026-12-15",
+      "hit_dates": [
+        "2026-12-15"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 95.06,
+      "avg_score": 77.1,
+      "composite_score": null,
+      "buy_zone": [
+        92.21,
+        98.86
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "000999",
+        "name": "华润三九",
+        "ref_close": 27.72
+      }
+    }
+  ]
+}
