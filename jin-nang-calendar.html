@@ -123,9 +123,10 @@
     padding: 4px 0;
   }
   .jnc-cell {
-    min-height: 68px;
+    position: relative;
+    min-height: 70px;
     min-width: 0;
-    padding: 6px 8px;
+    padding: 7px 8px 6px;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.025);
     border: 1px solid rgba(255, 255, 255, 0.06);
@@ -157,6 +158,82 @@
     background: rgba(34, 197, 94, 0.08);
     border-color: rgba(34, 197, 94, 0.28);
   }
+  /* 小框框极简情绪定调：顶部微色条 + 1词角标（不覆盖红绿战绩底色） */
+  .jnc-cell[data-mood]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: rgba(148, 163, 184, 0.45);
+  }
+  .jnc-cell[data-mood="cold"]::before { background: rgba(56, 189, 248, 0.85); }
+  .jnc-cell[data-mood="cool"]::before { background: rgba(129, 140, 248, 0.75); }
+  .jnc-cell[data-mood="neutral"]::before { background: rgba(148, 163, 184, 0.55); }
+  .jnc-cell[data-mood="warm"]::before { background: rgba(251, 146, 60, 0.85); }
+
+  .jnc-cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 12px;
+    min-width: 0;
+  }
+  .jnc-cell-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .jnc-cell-tag {
+    font-size: 10px;
+    line-height: 1.25;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #e5e7eb;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .jnc-mood-pill {
+    font-size: 9.5px;
+    line-height: 1.2;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+  }
+  .jnc-mood-pill.cold {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .jnc-mood-pill.cool {
+    color: #a5b4fc;
+    background: rgba(129, 140, 248, 0.14);
+    border-color: rgba(129, 140, 248, 0.35);
+  }
+  .jnc-mood-pill.neutral {
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+  .jnc-mood-pill.warm {
+    color: #fdba74;
+    background: rgba(251, 146, 60, 0.15);
+    border-color: rgba(251, 146, 60, 0.36);
+  }
+  .jnc-cell-pct {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
   /* 纯视觉：节假日 / 调休休市底色与角标（不覆盖已有战绩/计划） */
   .jnc-cell.holiday-closed:not(.win):not(.loss):not(.plan) {
     background: rgba(148, 163, 184, 0.14);
@@ -242,28 +319,24 @@
     border: 1px solid rgba(96, 165, 250, 0.35);
   }
 
-  /* 仅电脑端（宽度 > 640px）：周六、周日极淡暖灰/蓝灰底色（适当提高辨识度） */
+  /* 仅电脑端（宽度 > 640px）：周六、周日极淡暖灰/蓝灰底色 */
   @media (min-width: 641px) {
     .jnc-weekday.jnc-weekend {
       background: rgba(148, 163, 184, 0.08);
       border-radius: 6px;
       color: #cbd5e1;
     }
-
     .jnc-cell.jnc-weekend:not(.empty):not(.win):not(.loss):not(.plan) {
       background: linear-gradient(180deg, rgba(148, 163, 184, 0.11), rgba(168, 162, 158, 0.075));
       border-color: rgba(148, 163, 184, 0.22);
     }
-
     .jnc-cell.jnc-weekend:not(.empty):not(.win):not(.loss):not(.plan) .jnc-cell-top > span:first-child {
       color: #e2e8f0;
       font-weight: 600;
     }
-
     .jnc-cell.jnc-weekend.win {
       background: linear-gradient(180deg, rgba(239, 68, 68, 0.11), rgba(148, 163, 184, 0.06));
     }
-
     .jnc-cell.jnc-weekend.loss {
       background: linear-gradient(180deg, rgba(34, 197, 94, 0.10), rgba(148, 163, 184, 0.06));
     }
@@ -276,45 +349,44 @@
       padding: 12px 10px;
       border-radius: 10px;
     }
-    .jnc-title {
-      font-size: 15px;
-    }
+    .jnc-title { font-size: 15px; }
     .jnc-metrics {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
-    .jnc-card {
-      padding: 8px 10px;
-    }
-    .jnc-card-val {
-      font-size: 15px;
-    }
+    .jnc-card { padding: 8px 10px; }
+    .jnc-card-val { font-size: 15px; }
     .jnc-grid {
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 5px;
     }
-    .jnc-weekend {
-      display: none !important;
-    }
-    .jnc-weekday {
-      font-size: 12px;
-    }
+    .jnc-weekend { display: none !important; }
+    .jnc-weekday { font-size: 12px; }
     .jnc-cell {
-      min-height: 60px;
-      padding: 5px 4px;
+      min-height: 62px;
+      padding: 6px 4px 5px;
       border-radius: 7px;
     }
     .jnc-cell-top {
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       font-size: 11px;
+    }
+    .jnc-cell-badges {
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
     }
     .jnc-cell-tag {
       font-size: 10px;
       padding: 1px 4px;
-      width: 100%;
+      max-width: 100%;
       text-align: center;
+    }
+    .jnc-mood-pill {
+      font-size: 9px;
+      padding: 0 3px;
     }
     .jnc-cell-pct {
       font-size: 11px;
@@ -322,10 +394,9 @@
       text-align: center;
       width: 100%;
     }
-    .jnc-plan10d-list {
-      grid-template-columns: 1fr;
-    }
+    .jnc-plan10d-list { grid-template-columns: 1fr; }
   }
+
   /* 日记/锦囊详情弹窗 */
   #jnc-modal-mask {
     display: none;
@@ -348,6 +419,34 @@
     padding: 18px;
     color: #f3f4f6;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+  .jnc-sentiment-slice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    color: #e0f2fe;
+  }
+  .jnc-sentiment-slice.cool {
+    background: rgba(129, 140, 248, 0.09);
+    border-color: rgba(129, 140, 248, 0.26);
+    color: #e0e7ff;
+  }
+  .jnc-sentiment-slice.warm {
+    background: rgba(251, 146, 60, 0.10);
+    border-color: rgba(251, 146, 60, 0.28);
+    color: #ffedd5;
+  }
+  .jnc-sentiment-slice.neutral {
+    background: rgba(148, 163, 184, 0.09);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #e2e8f0;
   }
   .jnc-log-item {
     padding: 8px 10px;
@@ -438,7 +537,6 @@
 
 <script>
 (function() {
-  // 2027 年法定节假日休市标签（纯视觉；2028 年按需替换）
   const CN_HOLIDAY_2027 = {
     "2027-01-01": "休市·元旦", "2027-01-02": "休市·元旦", "2027-01-03": "休市·元旦",
     "2027-02-05": "休市·春节", "2027-02-06": "休市·春节", "2027-02-07": "休市·春节",
@@ -453,7 +551,6 @@
     "2027-10-04": "休市·国庆", "2027-10-05": "休市·国庆", "2027-10-06": "休市·国庆",
     "2027-10-07": "休市·国庆",
   };
-  // 2027 年调休补班日（周末但 A 股休市，纯视觉）
   const CN_MAKEUP_CLOSED_2027 = {
     "2027-01-31": "休市·调休",
     "2027-02-14": "休市·调休",
@@ -478,6 +575,47 @@
   function fmtNum(v) {
     if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "–";
     return Number(v).toFixed(2);
+  }
+
+  function normalizeSentiment(ev, dateStr) {
+    const s = ev && typeof ev.sentiment === "object" ? ev.sentiment : null;
+    if (!s) return null;
+    const rawLabel = String(s.label || s.regime || "").trim();
+    if (!rawLabel) return null;
+    const label = rawLabel.slice(0, 4);
+    const tone = ["cold", "cool", "neutral", "warm"].includes(s.tone)
+      ? s.tone
+      : (label === "冰点" ? "cold" : (label === "退潮" ? "cool" : (label === "回暖" || label === "狂热" ? "warm" : "neutral")));
+    return {
+      date: s.date || dateStr,
+      regime: s.regime || label,
+      label,
+      tone,
+      advance_pct: s.advance_pct,
+      median_pct: s.median_pct,
+      limit_up: s.limit_up,
+      limit_down: s.limit_down,
+      turnover_yi: s.turnover_yi,
+    };
+  }
+
+  function renderSentimentSliceHtml(s) {
+    if (!s) return "";
+    const parts = [`<strong>${escapeHtml(s.date)} · ${escapeHtml(s.regime)}</strong>`];
+    if (s.advance_pct !== null && s.advance_pct !== undefined && !Number.isNaN(Number(s.advance_pct))) {
+      parts.push(`涨 ${Number(s.advance_pct).toFixed(1)}%`);
+    }
+    if (s.median_pct !== null && s.median_pct !== undefined && !Number.isNaN(Number(s.median_pct))) {
+      const m = Number(s.median_pct);
+      parts.push(`中位数 ${m >= 0 ? "+" : ""}${m.toFixed(2)}%`);
+    }
+    if (s.limit_up !== null && s.limit_up !== undefined && s.limit_down !== null && s.limit_down !== undefined) {
+      parts.push(`涨/跌停 ${escapeHtml(s.limit_up)}/${escapeHtml(s.limit_down)}`);
+    }
+    if (s.turnover_yi !== null && s.turnover_yi !== undefined && !Number.isNaN(Number(s.turnover_yi))) {
+      parts.push(`成交 ${Math.round(Number(s.turnover_yi))}亿`);
+    }
+    return `<div class="jnc-sentiment-slice ${escapeHtml(s.tone)}">${parts.join(" · ")}</div>`;
   }
 
   function bootPlan10d(planData) {
@@ -606,16 +744,16 @@
     if (data.position) {
       const p = data.position;
       const uCls = p.unrealized_pct >= 0 ? 'jnc-up' : 'jnc-down';
-      bannerHtml += `<div>📌 <strong>当前持仓（第 ${p.hold_days}/5 天）</strong>：${p.name} (${p.code}) · ${p.shares}股 · 成本 <strong>${p.buy_price}</strong> → 现价 <strong>${p.current_price}</strong> · 浮盈 <strong class="${uCls}">${p.unrealized_pct >= 0 ? '+' : ''}${p.unrealized_pct}%</strong>（止盈锚 ${p.take_profit_price} / 止损锚 ${p.stop_loss_price}）</div>`;
+      bannerHtml += `<div>📌 <strong>当前持仓（第 ${p.hold_days}/5 天）</strong>：${escapeHtml(p.name)} (${escapeHtml(p.code)}) · ${escapeHtml(p.shares)}股 · 成本 <strong>${escapeHtml(p.buy_price)}</strong> → 现价 <strong>${escapeHtml(p.current_price)}</strong> · 浮盈 <strong class="${uCls}">${p.unrealized_pct >= 0 ? '+' : ''}${escapeHtml(p.unrealized_pct)}%</strong>（止盈锚 ${escapeHtml(p.take_profit_price)} / 止损锚 ${escapeHtml(p.stop_loss_price)}）</div>`;
     } else {
       bannerHtml += `<div>💤 <strong>当前持仓</strong>：空仓持有现金（¥${Number(data.cash).toLocaleString()}）</div>`;
     }
     if (data.pending_plan) {
       const pl = data.pending_plan;
       if (pl.has_target) {
-        bannerHtml += `<div style="margin-top:4px;color:#93c5fd;">📋 <strong>明日作战锦囊</strong>：计划开盘买入 <strong>${pl.name} (${pl.code})</strong> · 安全价格窗 <strong>${pl.buy_zone[0]} ~ ${pl.buy_zone[1]}</strong> 元 · ${pl.reason}</div>`;
+        bannerHtml += `<div style="margin-top:4px;color:#93c5fd;">📋 <strong>明日作战锦囊</strong>：计划开盘买入 <strong>${escapeHtml(pl.name)} (${escapeHtml(pl.code)})</strong> · 安全价格窗 <strong>${escapeHtml(pl.buy_zone[0])} ~ ${escapeHtml(pl.buy_zone[1])}</strong> 元 · ${escapeHtml(pl.reason)}</div>`;
       } else {
-        bannerHtml += `<div style="margin-top:4px;color:#9ca3af;">📋 <strong>明日作战锦囊</strong>：${pl.reason}</div>`;
+        bannerHtml += `<div style="margin-top:4px;color:#9ca3af;">📋 <strong>明日作战锦囊</strong>：${escapeHtml(pl.reason)}</div>`;
       }
     }
     banner.innerHTML = bannerHtml;
@@ -629,13 +767,15 @@
     function openDayModal(dateStr, ev) {
       const dow = new Date(`${dateStr}T00:00:00+08:00`).getDay();
       const closedLabel = getHolidayVisualLabel(dateStr, dow);
+      const s = normalizeSentiment(ev, dateStr);
       document.getElementById('jnc-modal-title').textContent = `📖 ${dateStr} · ${ev ? ev.badge : (closedLabel || '休市/无记录')}`;
       const body = document.getElementById('jnc-modal-body');
       if (!ev) {
-        body.innerHTML = `<div class="jnc-log-item">${closedLabel ? `${closedLabel}，非交易日。` : '该日期为非交易日或暂无模拟盘运行记录。'}</div>`;
+        body.innerHTML = `<div class="jnc-log-item">${escapeHtml(closedLabel ? `${closedLabel}，非交易日。` : '该日期为非交易日或暂无模拟盘运行记录。')}</div>`;
       } else {
-        let html = `<div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">当日总资产：¥${Number(ev.assets).toLocaleString()} · 累计收益率：${ev.total_return_pct >= 0 ? '+' : ''}${ev.total_return_pct}%</div>`;
-        html += (ev.logs || []).map(line => `<div class="jnc-log-item">${line}</div>`).join('');
+        let html = renderSentimentSliceHtml(s);
+        html += `<div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">当日总资产：¥${Number(ev.assets).toLocaleString()} · 累计收益率：${ev.total_return_pct >= 0 ? '+' : ''}${escapeHtml(ev.total_return_pct)}%</div>`;
+        html += (ev.logs || []).map(line => `<div class="jnc-log-item">${escapeHtml(line)}</div>`).join('');
         body.innerHTML = html;
       }
       document.getElementById('jnc-modal-mask').style.display = 'flex';
@@ -649,7 +789,6 @@
       const firstDay = new Date(curYear, curMonth, 1).getDay();
       const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
 
-      // 补齐月初空白格（标记周日/周六为 jnc-weekend，手机端自动隐藏）
       for (let i = 0; i < firstDay; i++) {
         const empty = document.createElement('div');
         empty.className = 'jnc-cell empty' + ((i === 0 || i === 6) ? ' jnc-weekend' : '');
@@ -662,14 +801,26 @@
         const isWeekend = (dow === 0 || dow === 6);
         const dateStr = `${curYear}-${String(curMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const ev = events[dateStr];
+        const s = normalizeSentiment(ev, dateStr);
         const cell = document.createElement('div');
         cell.className = 'jnc-cell' + (isWeekend ? ' jnc-weekend' : '');
+        if (s) cell.setAttribute('data-mood', s.tone);
+
+        const moodPillHtml = s
+          ? `<span class="jnc-mood-pill ${escapeHtml(s.tone)}" title="${escapeHtml(s.regime)}">${escapeHtml(s.label)}</span>`
+          : '';
 
         if (ev) {
           if (ev.type === 'plan') {
             cell.classList.add('plan');
             cell.innerHTML = `
-              <div class="jnc-cell-top"><span>${d}</span><span class="jnc-cell-tag" style="color:#60a5fa;">${ev.badge}</span></div>
+              <div class="jnc-cell-top">
+                <span>${d}</span>
+                <div class="jnc-cell-badges">
+                  <span class="jnc-cell-tag" style="color:#60a5fa;">${escapeHtml(ev.badge)}</span>
+                  ${moodPillHtml}
+                </div>
+              </div>
               <div class="jnc-cell-pct" style="color:#93c5fd;font-size:10px;">看计划</div>
             `;
           } else {
@@ -678,15 +829,21 @@
             else if (pct < 0) cell.classList.add('loss');
             const pctCls = pct > 0 ? 'jnc-up' : (pct < 0 ? 'jnc-down' : '');
             cell.innerHTML = `
-              <div class="jnc-cell-top"><span>${d}</span><span class="jnc-cell-tag">${ev.badge}</span></div>
+              <div class="jnc-cell-top">
+                <span>${d}</span>
+                <div class="jnc-cell-badges">
+                  <span class="jnc-cell-tag">${escapeHtml(ev.badge)}</span>
+                  ${moodPillHtml}
+                </div>
+              </div>
               <div class="jnc-cell-pct ${pctCls}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</div>
             `;
           }
         } else {
           const closedLabel = getHolidayVisualLabel(dateStr, dow);
           if (closedLabel) cell.classList.add('holiday-closed');
-          cell.innerHTML = `<div class="jnc-cell-top"><span style="opacity:0.45;">${d}</span></div>` +
-            (closedLabel ? `<div class="jnc-holiday-tag">${closedLabel}</div>` : '');
+          cell.innerHTML = `<div class="jnc-cell-top"><span style="opacity:0.45;">${d}</span>${moodPillHtml}</div>` +
+            (closedLabel ? `<div class="jnc-holiday-tag">${escapeHtml(closedLabel)}</div>` : '');
         }
         cell.onclick = () => openDayModal(dateStr, ev);
         grid.appendChild(cell);
