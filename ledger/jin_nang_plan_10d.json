@@ -1,9 +1,32 @@
 {
   "title": "AlphaSift · 锦囊策 | 10交易日滚动计划本",
   "window_days": 10,
-  "as_of_date": "2026-12-25",
+  "as_of_date": "2026-12-28",
   "source_ledger": "ledger/jin_nang_ledger.json",
   "items": [
+    {
+      "code": "601156",
+      "name": "东航物流",
+      "industry": "航空机场",
+      "last_signal_date": "2026-12-28",
+      "hit_dates": [
+        "2026-12-28"
+      ],
+      "hit_count_10d": 1,
+      "ref_close": 21.59,
+      "avg_score": 78.4,
+      "composite_score": 170.9,
+      "buy_zone": [
+        20.94,
+        22.45
+      ],
+      "is_held": false,
+      "backup": {
+        "code": "002078",
+        "name": "太阳纸业",
+        "ref_close": 14.94
+      }
+    },
     {
       "code": "300124",
       "name": "汇川技术",
@@ -20,7 +43,7 @@
         57.9,
         62.08
       ],
-      "is_held": false,
+      "is_held": true,
       "backup": {
         "code": "600570",
         "name": "恒生电子",
@@ -79,10 +102,9 @@
       "industry": "医疗器械",
       "last_signal_date": "2026-12-22",
       "hit_dates": [
-        "2026-12-14",
         "2026-12-22"
       ],
-      "hit_count_10d": 2,
+      "hit_count_10d": 1,
       "ref_close": 29.77,
       "avg_score": 77.4,
       "composite_score": 194.15,
