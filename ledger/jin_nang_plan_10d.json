@@ -1,7 +1,7 @@
 {
   "title": "AlphaSift · 锦囊策 | 10交易日滚动计划本",
   "window_days": 10,
-  "as_of_date": "2026-12-28",
+  "as_of_date": "2026-12-29",
   "source_ledger": "ledger/jin_nang_ledger.json",
   "items": [
     {
@@ -209,29 +209,6 @@
         "code": "603345",
         "name": "安井食品",
         "ref_close": 92.63
-      }
-    },
-    {
-      "code": "603345",
-      "name": "安井食品",
-      "industry": "食品",
-      "last_signal_date": "2026-12-15",
-      "hit_dates": [
-        "2026-12-15"
-      ],
-      "hit_count_10d": 1,
-      "ref_close": 95.06,
-      "avg_score": 77.1,
-      "composite_score": null,
-      "buy_zone": [
-        92.21,
-        98.86
-      ],
-      "is_held": false,
-      "backup": {
-        "code": "000999",
-        "name": "华润三九",
-        "ref_close": 27.72
       }
     }
   ]

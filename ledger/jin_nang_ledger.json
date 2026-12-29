@@ -3,8 +3,8 @@
   "mode": "sandbox",
   "initial_capital": 100000.0,
   "cash": 3485.55,
-  "total_assets": 115205.55,
-  "total_return_pct": 15.21,
+  "total_assets": 115300.55,
+  "total_return_pct": 15.3,
   "win_trades": 3,
   "loss_trades": 0,
   "position": {
@@ -13,47 +13,22 @@
     "industry": "机器人",
     "buy_date": "2026-12-28",
     "buy_price": 59.07,
-    "current_price": 58.8,
+    "current_price": 58.85,
     "shares": 1900,
     "total_cost": 112289.12,
-    "hold_days": 0,
+    "hold_days": 1,
     "stop_loss_price": 56.12,
     "take_profit_price": 63.8,
-    "unrealized_pnl": -569.12,
-    "unrealized_pct": -0.51,
+    "unrealized_pnl": -474.12,
+    "unrealized_pct": -0.42,
     "buy_reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
     "pending_exit_reason": ""
   },
   "pending_plan": {
-    "has_target": true,
-    "signal_date": "2026-12-28",
-    "code": "601156",
-    "name": "东航物流",
-    "industry": "航空机场",
-    "ref_close": 21.59,
-    "hit_count": 2,
-    "raw_hit_count": 3,
-    "strategies": [
-      "低波质量",
-      "稳健价值",
-      "稳健价值 AI"
-    ],
-    "avg_score": 78.4,
-    "composite_score": 170.9,
-    "tech_score": 7.0,
-    "buy_zone": [
-      20.94,
-      22.45
-    ],
-    "take_profit_ref": 23.32,
-    "stop_loss_ref": 20.51,
-    "max_hold_days": 5,
-    "reason": "获【低波质量 + 稳健价值 + 稳健价值 AI】去重2族共振（均分 78.4，综合分 170.9，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+3.3%节奏稳(+3)；站稳MA20(+4.1%)(+4)），公告排雷通过。",
-    "backup": {
-      "code": "002078",
-      "name": "太阳纸业",
-      "ref_close": 14.94
-    }
+    "has_target": false,
+    "signal_date": "2026-12-29",
+    "reason": "未出现满足【去重≥2策略族 + 均分≥75 + 防接盘≥-6 + 无公告雷 + 股价≤200元】标的，下一交易日空仓观望。",
+    "filtered_logs": []
   },
   "settled_dates": [
     "2026-12-07",
@@ -71,7 +46,8 @@
     "2026-12-23",
     "2026-12-24",
     "2026-12-25",
-    "2026-12-28"
+    "2026-12-28",
+    "2026-12-29"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -878,6 +854,54 @@
         "limit_down": null,
         "turnover_yi": 11410.9
       }
+    },
+    "2026-12-29": {
+      "date": "2026-12-29",
+      "type": "settled",
+      "badge": "持仓 T+1",
+      "assets": 115300.55,
+      "day_pnl": 95.0,
+      "day_pct": 0.08,
+      "total_return_pct": 15.3,
+      "logs": [
+        "📊 【持仓观察 第1/5天】汇川技术(300124) 成本 59.07 → 现价 58.85，浮动盈亏 -474.12 元 (-0.42%)",
+        "━━━ 📌 2026-12-29 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 汇川技术(300124)（将进入第 2/5 个交易日）：止盈警戒线 63.8 元（+8%），硬止损线 56.12 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "300124",
+        "name": "汇川技术",
+        "industry": "机器人",
+        "buy_date": "2026-12-28",
+        "buy_price": 59.07,
+        "current_price": 58.85,
+        "shares": 1900,
+        "total_cost": 112289.12,
+        "hold_days": 1,
+        "stop_loss_price": 56.12,
+        "take_profit_price": 63.8,
+        "unrealized_pnl": -474.12,
+        "unrealized_pct": -0.42,
+        "buy_reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": false,
+        "signal_date": "2026-12-29",
+        "reason": "未出现满足【去重≥2策略族 + 均分≥75 + 防接盘≥-6 + 无公告雷 + 股价≤200元】标的，下一交易日空仓观望。",
+        "filtered_logs": []
+      },
+      "sentiment": {
+        "date": "2026-12-29",
+        "regime": "震荡",
+        "label": "震荡",
+        "tone": "neutral",
+        "advance_pct": 62.3,
+        "median_pct": 0.55,
+        "limit_up": null,
+        "limit_down": null,
+        "turnover_yi": 11716.1
+      }
     }
   },
   "trades_history": [
@@ -1020,7 +1044,13 @@
       "assets": 115205.55,
       "return_pct": 15.21,
       "day_pct": -0.49
+    },
+    {
+      "date": "2026-12-29",
+      "assets": 115300.55,
+      "return_pct": 15.3,
+      "day_pct": 0.08
     }
   ],
-  "updated_at": "2026-12-29 12:58:25"
+  "updated_at": "2026-12-29 18:58:23"
 }
