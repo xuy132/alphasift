@@ -1,30 +1,31 @@
 {
   "title": "AlphaSift · 锦囊策 | 10交易日滚动计划本",
   "window_days": 10,
-  "as_of_date": "2026-12-30",
+  "as_of_date": "2026-12-31",
   "source_ledger": "ledger/jin_nang_ledger.json",
   "items": [
     {
       "code": "600060",
       "name": "海信视像",
       "industry": "视听器材",
-      "last_signal_date": "2026-12-30",
+      "last_signal_date": "2026-12-31",
       "hit_dates": [
-        "2026-12-30"
+        "2026-12-30",
+        "2026-12-31"
       ],
-      "hit_count_10d": 1,
-      "ref_close": 30.84,
-      "avg_score": 78.0,
-      "composite_score": 178.54,
+      "hit_count_10d": 2,
+      "ref_close": 30.97,
+      "avg_score": 76.7,
+      "composite_score": 172.03,
       "buy_zone": [
-        29.91,
-        32.07
+        30.04,
+        32.21
       ],
       "is_held": false,
       "backup": {
         "code": "600933",
         "name": "爱柯迪",
-        "ref_close": 18.38
+        "ref_close": 19.32
       }
     },
     {
@@ -186,29 +187,6 @@
         "code": "600256",
         "name": "广汇能源",
         "ref_close": 7.89
-      }
-    },
-    {
-      "code": "000729",
-      "name": "燕京啤酒",
-      "industry": "饮料",
-      "last_signal_date": "2026-12-17",
-      "hit_dates": [
-        "2026-12-17"
-      ],
-      "hit_count_10d": 1,
-      "ref_close": 12.26,
-      "avg_score": 79.2,
-      "composite_score": null,
-      "buy_zone": [
-        11.89,
-        12.75
-      ],
-      "is_held": false,
-      "backup": {
-        "code": "600415",
-        "name": "小商品城",
-        "ref_close": 12.49
       }
     }
   ]

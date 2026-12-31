@@ -3,8 +3,8 @@
   "mode": "sandbox",
   "initial_capital": 100000.0,
   "cash": 3485.55,
-  "total_assets": 112925.55,
-  "total_return_pct": 12.93,
+  "total_assets": 114635.55,
+  "total_return_pct": 14.64,
   "win_trades": 3,
   "loss_trades": 0,
   "position": {
@@ -13,24 +13,24 @@
     "industry": "机器人",
     "buy_date": "2026-12-28",
     "buy_price": 59.07,
-    "current_price": 57.6,
+    "current_price": 58.5,
     "shares": 1900,
     "total_cost": 112289.12,
-    "hold_days": 2,
+    "hold_days": 3,
     "stop_loss_price": 56.12,
     "take_profit_price": 63.8,
-    "unrealized_pnl": -2849.12,
-    "unrealized_pct": -2.54,
+    "unrealized_pnl": -1139.12,
+    "unrealized_pct": -1.01,
     "buy_reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
     "pending_exit_reason": ""
   },
   "pending_plan": {
     "has_target": true,
-    "signal_date": "2026-12-30",
+    "signal_date": "2026-12-31",
     "code": "600060",
     "name": "海信视像",
     "industry": "视听器材",
-    "ref_close": 30.84,
+    "ref_close": 30.97,
     "hit_count": 2,
     "raw_hit_count": 4,
     "strategies": [
@@ -39,21 +39,21 @@
       "低波质量 AI",
       "稳健价值 AI"
     ],
-    "avg_score": 78.0,
-    "composite_score": 178.54,
+    "avg_score": 76.7,
+    "composite_score": 172.03,
     "tech_score": 7.0,
     "buy_zone": [
-      29.91,
-      32.07
+      30.04,
+      32.21
     ],
-    "take_profit_ref": 33.31,
-    "stop_loss_ref": 29.3,
+    "take_profit_ref": 33.45,
+    "stop_loss_ref": 29.42,
     "max_hold_days": 5,
-    "reason": "获【低波质量 + 稳健价值 + 低波质量 AI + 稳健价值 AI】去重2族共振（均分 78.0，综合分 178.54，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+0.6%节奏稳(+3)；站稳MA20(+4.0%)(+4)），公告排雷通过。",
+    "reason": "获【低波质量 + 稳健价值 + 低波质量 AI + 稳健价值 AI】去重2族共振（均分 76.7，综合分 172.03，冷却扣分 -4.0），风控修正 +7.0 分（5日涨+0.6%节奏稳(+3)；站稳MA20(+3.6%)(+4)），公告排雷通过。",
     "backup": {
       "code": "600933",
       "name": "爱柯迪",
-      "ref_close": 18.38
+      "ref_close": 19.32
     }
   },
   "settled_dates": [
@@ -74,7 +74,8 @@
     "2026-12-25",
     "2026-12-28",
     "2026-12-29",
-    "2026-12-30"
+    "2026-12-30",
+    "2026-12-31"
   ],
   "calendar_events": {
     "2026-12-07": {
@@ -1003,6 +1004,80 @@
         "limit_down": null,
         "turnover_yi": 12576.4
       }
+    },
+    "2026-12-31": {
+      "date": "2026-12-31",
+      "type": "settled",
+      "badge": "持仓 T+3",
+      "assets": 114635.55,
+      "day_pnl": 1710.0,
+      "day_pct": 1.51,
+      "total_return_pct": 14.64,
+      "logs": [
+        "📊 【持仓观察 第3/5天】汇川技术(300124) 成本 59.07 → 现价 58.5，浮动盈亏 -1139.12 元 (-1.01%)",
+        "━━━ 📌 2026-12-31 盘后定调 · 下一交易日作战计划（节假日自动顺延至首个开市日） ━━━",
+        "🛡️ 【下一交易日持仓防守】继续持有 汇川技术(300124)（将进入第 4/5 个交易日）：止盈警戒线 63.8 元（+8%），硬止损线 56.12 元（-5%）。"
+      ],
+      "position_snapshot": {
+        "code": "300124",
+        "name": "汇川技术",
+        "industry": "机器人",
+        "buy_date": "2026-12-28",
+        "buy_price": 59.07,
+        "current_price": 58.5,
+        "shares": 1900,
+        "total_cost": 112289.12,
+        "hold_days": 3,
+        "stop_loss_price": 56.12,
+        "take_profit_price": 63.8,
+        "unrealized_pnl": -1139.12,
+        "unrealized_pct": -1.01,
+        "buy_reason": "获【低波质量 AI + 缩量回踩 AI】去重2族共振（均分 78.4，综合分 143.94，冷却扣分 +0.0），风控修正 +7.0 分（5日涨+5.4%节奏稳(+3)；站稳MA20(+6.1%)(+4)），公告排雷通过。",
+        "pending_exit_reason": ""
+      },
+      "plan_detail": {
+        "has_target": true,
+        "signal_date": "2026-12-31",
+        "code": "600060",
+        "name": "海信视像",
+        "industry": "视听器材",
+        "ref_close": 30.97,
+        "hit_count": 2,
+        "raw_hit_count": 4,
+        "strategies": [
+          "低波质量",
+          "稳健价值",
+          "低波质量 AI",
+          "稳健价值 AI"
+        ],
+        "avg_score": 76.7,
+        "composite_score": 172.03,
+        "tech_score": 7.0,
+        "buy_zone": [
+          30.04,
+          32.21
+        ],
+        "take_profit_ref": 33.45,
+        "stop_loss_ref": 29.42,
+        "max_hold_days": 5,
+        "reason": "获【低波质量 + 稳健价值 + 低波质量 AI + 稳健价值 AI】去重2族共振（均分 76.7，综合分 172.03，冷却扣分 -4.0），风控修正 +7.0 分（5日涨+0.6%节奏稳(+3)；站稳MA20(+3.6%)(+4)），公告排雷通过。",
+        "backup": {
+          "code": "600933",
+          "name": "爱柯迪",
+          "ref_close": 19.32
+        }
+      },
+      "sentiment": {
+        "date": "2026-12-31",
+        "regime": "震荡",
+        "label": "震荡",
+        "tone": "neutral",
+        "advance_pct": 85.3,
+        "median_pct": 1.61,
+        "limit_up": null,
+        "limit_down": null,
+        "turnover_yi": 13184.0
+      }
     }
   },
   "trades_history": [
@@ -1157,7 +1232,13 @@
       "assets": 112925.55,
       "return_pct": 12.93,
       "day_pct": -2.06
+    },
+    {
+      "date": "2026-12-31",
+      "assets": 114635.55,
+      "return_pct": 14.64,
+      "day_pct": 1.51
     }
   ],
-  "updated_at": "2026-12-31 12:58:15"
+  "updated_at": "2026-12-31 18:58:19"
 }
